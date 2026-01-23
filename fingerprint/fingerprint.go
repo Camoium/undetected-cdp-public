@@ -23,6 +23,7 @@ type Config struct {
 	CanvasNoiseSeed     int
 	AudioSampleRate     int
 	FontNoiseSeed       int
+	Permissions         map[string]string // e.g. {"notifications": "granted", "geolocation": "prompt"}
 }
 
 type Screen struct {
@@ -63,6 +64,7 @@ func Generate(cfg Config) (map[string]interface{}, error) {
 	generateMediaDevices(fp)
 	generateFonts(fp, cfg)
 	generateGeolocation(fp)
+	generatePermissions(fp, cfg)
 
 	if err := generateWebGL(fp, cfg); err != nil {
 		return nil, err

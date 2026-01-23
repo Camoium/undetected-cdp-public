@@ -250,3 +250,14 @@ func generateGeolocation(fp map[string]interface{}) {
 	fp["geolocation:longitude"] = nil
 	fp["geolocation:accuracy"] = nil
 }
+
+func generatePermissions(fp map[string]interface{}, cfg Config) {
+	if cfg.Permissions == nil {
+		return
+	}
+	for name, state := range cfg.Permissions {
+		// Map short names to full config keys
+		key := "permissions:" + name
+		fp[key] = state
+	}
+}

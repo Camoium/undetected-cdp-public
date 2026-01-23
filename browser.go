@@ -49,11 +49,12 @@ type FingerprintConfig struct {
 	UserAgent           string
 	WebGLVendor         string
 	WebGLRenderer       string
-	CanvasNoise         bool // Enable canvas fingerprint noise
-	AudioNoise          bool // Enable audio fingerprint noise
-	CanvasNoiseSeed     int  // Seed for canvas noise (0 = random)
-	AudioSampleRate     int  // Audio sample rate (0 = default 48000)
-	FontNoiseSeed       int  // Seed for font noise (0 = random)
+	CanvasNoise         bool              // Enable canvas fingerprint noise
+	AudioNoise          bool              // Enable audio fingerprint noise
+	CanvasNoiseSeed     int               // Seed for canvas noise (0 = random)
+	AudioSampleRate     int               // Audio sample rate (0 = default 48000)
+	FontNoiseSeed       int               // Seed for font noise (0 = random)
+	Permissions         map[string]string // Permission states, e.g. {"notifications": "granted"}
 }
 
 type Option func(*LaunchOptions)
@@ -137,6 +138,7 @@ func Launch(opts ...Option) (*Browser, error) {
 			CanvasNoiseSeed:     cfg.Fingerprint.CanvasNoiseSeed,
 			AudioSampleRate:     cfg.Fingerprint.AudioSampleRate,
 			FontNoiseSeed:       cfg.Fingerprint.FontNoiseSeed,
+			Permissions:         cfg.Fingerprint.Permissions,
 		}
 		fp, err := fingerprint.Generate(fpConfig)
 		if err != nil {

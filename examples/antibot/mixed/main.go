@@ -10,7 +10,8 @@ import (
 func main() {
 	browser, err := cdp.Launch(
 		cdp.WithFingerprint(cdp.FingerprintConfig{
-			OS:                  "windows",
+			OS: "windows",
+			//OS:                  "linux",
 			Locale:              "en-US",
 			ScreenWidth:         1920,
 			ScreenHeight:        1080,
@@ -19,7 +20,9 @@ func main() {
 			CanvasNoise:         true,
 			CanvasNoiseSeed:     2333,
 		}),
-		cdp.WithHeadless(true),
+		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
+		//cdp.WithHeadless(true),
+		//cdp.WithUserDataDir("/tmp/chromiox_mixed_01"),
 	)
 	if err != nil {
 		log.Fatal(err)
@@ -30,9 +33,12 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+	//targetUrl := "https://google.com"
 	//targetUrl := "https://demo.fingerprint.com/playground"
 	//targetUrl := "https://deviceandbrowserinfo.com/are_you_a_bot"
+	//targetUrl := "https://bot-detector.rebrowser.net/"
 	//targetUrl := "https://browserleaks.com/webgl"
+	//targetUrl := "https://www.browserscan.net"
 	//targetUrl := "https://shop.newbalance.jp/pd/UG1001.html"
 	targetUrl := "https://www.hoka.com/"
 	//targetUrl := "https://www.asics.com/jp/ja-jp/gel-nyc-2055/p/1203A755-020.html"
