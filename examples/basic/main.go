@@ -7,7 +7,9 @@ import (
 )
 
 func main() {
-	browser, err := cdp.Launch()
+	browser, err := cdp.Launch(
+		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
+	)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -41,4 +43,5 @@ func main() {
 		log.Fatal(err)
 	}
 	log.Println("Screenshot saved to screenshot.png")
+	select {}
 }

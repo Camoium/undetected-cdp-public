@@ -3,9 +3,11 @@ package cdp
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"sync"
 	"time"
 
+	"github.com/uzzalhcse/undetected-cdp/fingerprint"
 	"github.com/uzzalhcse/undetected-cdp/internal/launcher"
 	"github.com/uzzalhcse/undetected-cdp/internal/protocol"
 )
@@ -21,17 +23,37 @@ type Browser struct {
 }
 
 type LaunchOptions struct {
-	Headless    bool
-	UserDataDir string
-	Args        []string
-	Timeout     time.Duration
-	Proxy       *Proxy
+	Headless       bool
+	UserDataDir    string
+	ExecutablePath string
+	Args           []string
+	Timeout        time.Duration
+	Proxy          *Proxy
+	Fingerprint    *FingerprintConfig
 }
 
 type Proxy struct {
 	Server   string
 	Username string
 	Password string
+}
+
+type FingerprintConfig struct {
+	OS                  string
+	Locale              string
+	Timezone            string
+	ScreenWidth         int
+	ScreenHeight        int
+	DeviceMemory        int
+	HardwareConcurrency int
+	UserAgent           string
+	WebGLVendor         string
+	WebGLRenderer       string
+	CanvasNoise         bool // Enable canvas fingerprint noise
+	AudioNoise          bool // Enable audio fingerprint noise
+	CanvasNoiseSeed     int  // Seed for canvas noise (0 = random)
+	AudioSampleRate     int  // Audio sample rate (0 = default 48000)
+	FontNoiseSeed       int  // Seed for font noise (0 = random)
 }
 
 type Option func(*LaunchOptions)
@@ -66,6 +88,18 @@ func WithProxy(proxy Proxy) Option {
 	}
 }
 
+func WithExecutablePath(path string) Option {
+	return func(o *LaunchOptions) {
+		o.ExecutablePath = path
+	}
+}
+
+func WithFingerprint(fp FingerprintConfig) Option {
+	return func(o *LaunchOptions) {
+		o.Fingerprint = &fp
+	}
+}
+
 func Launch(opts ...Option) (*Browser, error) {
 	cfg := &LaunchOptions{
 		Headless: false,
@@ -86,11 +120,49 @@ func Launch(opts ...Option) (*Browser, error) {
 		}
 	}
 
+	var fpEnvVars map[string]string
+	if cfg.Fingerprint != nil {
+		fpConfig := fingerprint.Config{
+			OS:                  cfg.Fingerprint.OS,
+			Locale:              cfg.Fingerprint.Locale,
+			Timezone:            cfg.Fingerprint.Timezone,
+			Screen:              fingerprint.Screen{Width: cfg.Fingerprint.ScreenWidth, Height: cfg.Fingerprint.ScreenHeight},
+			DeviceMemory:        cfg.Fingerprint.DeviceMemory,
+			HardwareConcurrency: cfg.Fingerprint.HardwareConcurrency,
+			UserAgent:           cfg.Fingerprint.UserAgent,
+			WebGLVendor:         cfg.Fingerprint.WebGLVendor,
+			WebGLRenderer:       cfg.Fingerprint.WebGLRenderer,
+			CanvasNoise:         cfg.Fingerprint.CanvasNoise,
+			AudioNoise:          cfg.Fingerprint.AudioNoise,
+			CanvasNoiseSeed:     cfg.Fingerprint.CanvasNoiseSeed,
+			AudioSampleRate:     cfg.Fingerprint.AudioSampleRate,
+		}
+		fp, err := fingerprint.Generate(fpConfig)
+		if err != nil {
+			cancel()
+			return nil, wrapError("fingerprint", err)
+		}
+		fpJSON, err := fingerprint.ToJSON(fp)
+		if err != nil {
+			cancel()
+			return nil, wrapError("fingerprint", err)
+		}
+		fpEnvVars = fingerprint.ChunkConfig(fpJSON, 32000)
+
+		// Extract and set actual window size from fingerprint config
+		// This ensures the actual Chrome window matches the spoofed dimensions
+		if width, height := extractWindowSize(fp); width > 0 && height > 0 {
+			cfg.Args = append(cfg.Args, fmt.Sprintf("--window-size=%d,%d", width, height))
+		}
+	}
+
 	chrome, err := launcher.Launch(ctx, launcher.Options{
-		Headless:    cfg.Headless,
-		UserDataDir: cfg.UserDataDir,
-		Args:        cfg.Args,
-		Proxy:       proxy,
+		Headless:           cfg.Headless,
+		UserDataDir:        cfg.UserDataDir,
+		ExecutablePath:     cfg.ExecutablePath,
+		Args:               cfg.Args,
+		Proxy:              proxy,
+		FingerprintEnvVars: fpEnvVars,
 	})
 	if err != nil {
 		cancel()
@@ -207,4 +279,47 @@ func (b *Browser) Close() error {
 
 func (b *Browser) Context() context.Context {
 	return b.ctx
+}
+
+// extractWindowSize extracts window dimensions from fingerprint config.
+// Priority: window.outerWidth/Height -> window.innerWidth/Height+100 -> screen dimensions
+func extractWindowSize(fp map[string]interface{}) (width, height int) {
+	// Try outerWidth/outerHeight first (actual browser window size)
+	if w, ok := getIntFromFP(fp, "window.outerWidth"); ok {
+		if h, ok := getIntFromFP(fp, "window.outerHeight"); ok {
+			return w, h
+		}
+	}
+
+	// Fallback to innerWidth/innerHeight (add offset for browser chrome)
+	if w, ok := getIntFromFP(fp, "window.innerWidth"); ok {
+		if h, ok := getIntFromFP(fp, "window.innerHeight"); ok {
+			return w, h + 100
+		}
+	}
+
+	// Last fallback: screen dimensions
+	if w, ok := getIntFromFP(fp, "screen.width"); ok {
+		if h, ok := getIntFromFP(fp, "screen.height"); ok {
+			return w, h
+		}
+	}
+
+	return 0, 0
+}
+
+func getIntFromFP(fp map[string]interface{}, key string) (int, bool) {
+	val, ok := fp[key]
+	if !ok {
+		return 0, false
+	}
+	switch v := val.(type) {
+	case int:
+		return v, true
+	case float64:
+		return int(v), true
+	case int64:
+		return int(v), true
+	}
+	return 0, false
 }

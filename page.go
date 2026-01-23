@@ -186,6 +186,36 @@ func (p *Page) URL() string {
 	return p.url
 }
 
+func (p *Page) Evaluate(expression string) (interface{}, error) {
+	result, err := p.callSession("Runtime.evaluate", map[string]interface{}{
+		"expression":    expression,
+		"returnByValue": true,
+		"awaitPromise":  true,
+	})
+	if err != nil {
+		return nil, wrapError("evaluate", err)
+	}
+
+	var resp struct {
+		Result struct {
+			Type  string      `json:"type"`
+			Value interface{} `json:"value"`
+		} `json:"result"`
+		ExceptionDetails *struct {
+			Text string `json:"text"`
+		} `json:"exceptionDetails"`
+	}
+	if err := json.Unmarshal(result, &resp); err != nil {
+		return nil, wrapError("evaluate", err)
+	}
+
+	if resp.ExceptionDetails != nil {
+		return nil, wrapErrorWithDetails("evaluate", ErrJSException, resp.ExceptionDetails.Text)
+	}
+
+	return resp.Result.Value, nil
+}
+
 type nodeInfo struct {
 	NodeID   int64
 	ObjectID string

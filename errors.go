@@ -12,6 +12,7 @@ var (
 	ErrNavigation      = errors.New("navigation failed")
 	ErrBrowserClosed   = errors.New("browser closed")
 	ErrInvalidSelector = errors.New("invalid selector")
+	ErrJSException     = errors.New("javascript exception")
 )
 
 type Error struct {

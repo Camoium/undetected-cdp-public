@@ -1,0 +1,112 @@
+package fingerprint
+
+import (
+	"crypto/rand"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"runtime"
+)
+
+type Config struct {
+	OS                  string
+	Locale              string
+	Timezone            string
+	Screen              Screen
+	DeviceMemory        int
+	HardwareConcurrency int
+	UserAgent           string
+	WebGLVendor         string
+	WebGLRenderer       string
+	CanvasNoise         bool
+	AudioNoise          bool
+	CanvasNoiseSeed     int
+	AudioSampleRate     int
+	FontNoiseSeed       int
+}
+
+type Screen struct {
+	Width  int
+	Height int
+}
+
+func Generate(cfg Config) (map[string]interface{}, error) {
+	fp := make(map[string]interface{})
+
+	if cfg.OS == "" {
+		cfg.OS = detectOS()
+	}
+	if cfg.Locale == "" {
+		cfg.Locale = "en-US"
+	}
+	if cfg.Timezone == "" {
+		cfg.Timezone = "America/New_York"
+	}
+	if cfg.Screen.Width == 0 {
+		cfg.Screen = Screen{Width: 1920, Height: 1080}
+	}
+	if cfg.DeviceMemory == 0 {
+		cfg.DeviceMemory = 8
+	}
+	if cfg.HardwareConcurrency == 0 {
+		cfg.HardwareConcurrency = 8
+	}
+
+	generateNavigator(fp, cfg)
+	generateScreen(fp, cfg)
+	generateHeaders(fp, cfg)
+	generateTimezoneLocale(fp, cfg)
+	generateCanvas(fp, cfg)
+	generateAudio(fp, cfg)
+	generateConnection(fp)
+	generateBattery(fp)
+	generateMediaDevices(fp)
+	generateFonts(fp, cfg)
+	generateGeolocation(fp)
+
+	if err := generateWebGL(fp, cfg); err != nil {
+		return nil, err
+	}
+
+	return fp, nil
+}
+
+func detectOS() string {
+	switch runtime.GOOS {
+	case "darwin":
+		return "macos"
+	case "windows":
+		return "windows"
+	default:
+		return "linux"
+	}
+}
+
+func randInt(min, max int) int {
+	if max <= min {
+		return min
+	}
+	n, _ := rand.Int(rand.Reader, big.NewInt(int64(max-min)))
+	return int(n.Int64()) + min
+}
+
+func ToJSON(fp map[string]interface{}) (string, error) {
+	data, err := json.Marshal(fp)
+	if err != nil {
+		return "", err
+	}
+	return string(data), nil
+}
+
+func ChunkConfig(config string, chunkSize int) map[string]string {
+	chunks := make(map[string]string)
+	for i := 0; i < len(config); i += chunkSize {
+		end := i + chunkSize
+		if end > len(config) {
+			end = len(config)
+		}
+		key := fmt.Sprintf("CHROMIOX_PERSONA_%d", (i/chunkSize)+1)
+		chunks[key] = config[i:end]
+	}
+	return chunks
+}

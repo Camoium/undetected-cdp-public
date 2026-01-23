@@ -24,10 +24,12 @@ type Chrome struct {
 }
 
 type Options struct {
-	Headless    bool
-	UserDataDir string
-	Args        []string
-	Proxy       *Proxy
+	Headless           bool
+	UserDataDir        string
+	ExecutablePath     string
+	Args               []string
+	Proxy              *Proxy
+	FingerprintEnvVars map[string]string
 }
 
 type Proxy struct {
@@ -37,9 +39,16 @@ type Proxy struct {
 }
 
 func Launch(ctx context.Context, opts Options) (*Chrome, error) {
-	path, err := findChrome()
-	if err != nil {
-		return nil, err
+	var path string
+	var err error
+
+	if opts.ExecutablePath != "" {
+		path = opts.ExecutablePath
+	} else {
+		path, err = findChrome()
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	port, err := freePort()
@@ -91,6 +100,13 @@ func Launch(ctx context.Context, opts Options) (*Chrome, error) {
 
 	c.cmd = exec.Command(path, args...)
 	c.cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+
+	if len(opts.FingerprintEnvVars) > 0 {
+		c.cmd.Env = os.Environ()
+		for k, v := range opts.FingerprintEnvVars {
+			c.cmd.Env = append(c.cmd.Env, k+"="+v)
+		}
+	}
 
 	if err := c.cmd.Start(); err != nil {
 		return nil, err
@@ -164,11 +180,14 @@ func (c *Chrome) waitForDevTools(ctx context.Context) (string, error) {
 }
 
 func findChrome() (string, error) {
+	homeDir, _ := os.UserHomeDir()
+
 	var candidates []string
 
 	switch runtime.GOOS {
 	case "darwin":
 		candidates = []string{
+			filepath.Join(homeDir, ".local/share/camoium/chrome"),
 			"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 			"/Applications/Chromium.app/Contents/MacOS/Chromium",
 		}
@@ -178,12 +197,16 @@ func findChrome() (string, error) {
 				continue
 			}
 			candidates = append(candidates,
+				filepath.Join(base, "Camoium", "chrome.exe"),
 				filepath.Join(base, "Google", "Chrome", "Application", "chrome.exe"),
 				filepath.Join(base, "Chromium", "Application", "chrome.exe"),
 			)
 		}
 	default:
 		candidates = []string{
+			filepath.Join(homeDir, ".local/share/camoium/chrome"),
+			filepath.Join(homeDir, ".local/share/camoium/ungoogled-chromium"),
+			"/opt/camoium/chrome",
 			"google-chrome",
 			"google-chrome-stable",
 			"chromium",

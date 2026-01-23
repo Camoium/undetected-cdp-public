@@ -1,0 +1,246 @@
+package fingerprint
+
+import "fmt"
+
+func generateNavigator(fp map[string]interface{}, cfg Config) {
+	ua := cfg.UserAgent
+	if ua == "" {
+		ua = buildUserAgent(cfg)
+	}
+
+	platform := "Linux x86_64"
+	appVersion := "5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+
+	switch cfg.OS {
+	case "windows":
+		platform = "Win32"
+		appVersion = "5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+	case "macos":
+		platform = "MacIntel"
+		appVersion = "5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+	}
+
+	fp["navigator.userAgent"] = ua
+	fp["navigator.appCodeName"] = "Mozilla"
+	fp["navigator.appName"] = "Netscape"
+	fp["navigator.appVersion"] = appVersion
+	fp["navigator.platform"] = platform
+	fp["navigator.product"] = "Gecko"
+	fp["navigator.productSub"] = "20030107"
+	fp["navigator.vendor"] = "Google Inc."
+	fp["navigator.vendorSub"] = ""
+	fp["navigator.language"] = cfg.Locale
+	fp["navigator.languages"] = []string{cfg.Locale, cfg.Locale[:2]}
+	fp["navigator.onLine"] = true
+	fp["navigator.cookieEnabled"] = true
+	fp["navigator.doNotTrack"] = nil
+	fp["navigator.maxTouchPoints"] = 0
+	fp["navigator.hardwareConcurrency"] = cfg.HardwareConcurrency
+	fp["navigator.deviceMemory"] = float64(cfg.DeviceMemory)
+	fp["navigator.pdfViewerEnabled"] = true
+	fp["navigator.webdriver"] = false
+
+	fp["navigator.plugins"] = []map[string]string{
+		{"name": "PDF Viewer", "description": "Portable Document Format", "filename": "internal-pdf-viewer"},
+		{"name": "Chrome PDF Viewer", "description": "Portable Document Format", "filename": "internal-pdf-viewer"},
+		{"name": "Chromium PDF Viewer", "description": "Portable Document Format", "filename": "internal-pdf-viewer"},
+		{"name": "Microsoft Edge PDF Viewer", "description": "Portable Document Format", "filename": "internal-pdf-viewer"},
+		{"name": "WebKit built-in PDF", "description": "Portable Document Format", "filename": "internal-pdf-viewer"},
+	}
+
+	fp["navigator.mimeTypes"] = []map[string]string{
+		{"type": "application/pdf", "description": "Portable Document Format"},
+		{"type": "text/pdf", "description": "Portable Document Format"},
+	}
+
+	generateUserAgentData(fp, cfg)
+}
+
+func buildUserAgent(cfg Config) string {
+	switch cfg.OS {
+	case "windows":
+		return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+	case "macos":
+		return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+	default:
+		return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+	}
+}
+
+func generateUserAgentData(fp map[string]interface{}, cfg Config) {
+	platform := "Linux"
+	platformVersion := "6.5.0"
+
+	switch cfg.OS {
+	case "windows":
+		platform = "Windows"
+		platformVersion = "15.0.0"
+	case "macos":
+		platform = "macOS"
+		platformVersion = "10.15.7"
+	}
+
+	fp["navigator.userAgentData.brands"] = []map[string]string{
+		{"brand": "Chromium", "version": "143"},
+		{"brand": "Not_A Brand", "version": "24"},
+	}
+	fp["navigator.userAgentData.fullVersionList"] = []map[string]string{
+		{"brand": "Chromium", "version": "143.0.7499.169"},
+		{"brand": "Not_A Brand", "version": "24.0.0.0"},
+	}
+	fp["navigator.userAgentData.mobile"] = false
+	fp["navigator.userAgentData.model"] = ""
+	fp["navigator.userAgentData.platform"] = platform
+	fp["navigator.userAgentData.platformVersion"] = platformVersion
+	fp["navigator.userAgentData.architecture"] = "x86"
+	fp["navigator.userAgentData.bitness"] = "64"
+	fp["navigator.userAgentData.uaFullVersion"] = "143.0.7499.169"
+	fp["navigator.userAgentData.wow64"] = false
+}
+
+func generateScreen(fp map[string]interface{}, cfg Config) {
+	w, h := cfg.Screen.Width, cfg.Screen.Height
+	innerW, innerH := w-17, h-111
+
+	fp["screen.width"] = w
+	fp["screen.height"] = h
+	fp["screen.availWidth"] = w
+	fp["screen.availHeight"] = h
+	fp["screen.availLeft"] = 0
+	fp["screen.availTop"] = 0
+	fp["screen.colorDepth"] = 24
+	fp["screen.pixelDepth"] = 24
+
+	fp["window.outerWidth"] = w
+	fp["window.outerHeight"] = h
+	fp["window.innerWidth"] = innerW
+	fp["window.innerHeight"] = innerH
+	fp["window.screenX"] = 0
+	fp["window.screenY"] = 0
+	fp["window.screenLeft"] = 0
+	fp["window.screenTop"] = 0
+	fp["window.devicePixelRatio"] = 1
+	fp["window.scrollX"] = 0
+	fp["window.scrollY"] = 0
+	fp["window.history.length"] = randInt(1, 10)
+
+	fp["document.body.clientWidth"] = innerW
+	fp["document.body.clientHeight"] = innerH
+}
+
+func generateHeaders(fp map[string]interface{}, cfg Config) {
+	ua := cfg.UserAgent
+	if ua == "" {
+		ua = buildUserAgent(cfg)
+	}
+
+	platform := "Linux"
+	platformVersion := "6.5.0"
+	switch cfg.OS {
+	case "windows":
+		platform = "Windows"
+		platformVersion = "15.0.0"
+	case "macos":
+		platform = "macOS"
+		platformVersion = "10.15.7"
+	}
+
+	fp["headers.User-Agent"] = ua
+	fp["headers.Accept"] = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7"
+	fp["headers.Accept-Encoding"] = "gzip, deflate, br, zstd"
+	fp["headers.Accept-Language"] = fmt.Sprintf("%s,%s;q=0.9", cfg.Locale, cfg.Locale[:2])
+	fp["headers.Sec-CH-UA"] = `"Chromium";v="143", "Not_A Brand";v="24"`
+	fp["headers.Sec-CH-UA-Mobile"] = "?0"
+	fp["headers.Sec-CH-UA-Platform"] = fmt.Sprintf(`"%s"`, platform)
+	fp["headers.Sec-CH-UA-Platform-Version"] = fmt.Sprintf(`"%s"`, platformVersion)
+	fp["headers.Sec-CH-UA-Arch"] = `"x86"`
+	fp["headers.Sec-CH-UA-Bitness"] = `"64"`
+	fp["headers.Sec-CH-UA-Full-Version"] = `"143.0.7499.169"`
+	fp["headers.Sec-CH-UA-Full-Version-List"] = `"Chromium";v="143.0.7499.169", "Not_A Brand";v="24.0.0.0"`
+	fp["headers.Sec-CH-UA-Model"] = `""`
+	fp["headers.Sec-CH-UA-WoW64"] = "?0"
+	fp["headers.Sec-Fetch-Dest"] = "document"
+	fp["headers.Sec-Fetch-Mode"] = "navigate"
+	fp["headers.Sec-Fetch-Site"] = "none"
+	fp["headers.Sec-Fetch-User"] = "?1"
+	fp["headers.Upgrade-Insecure-Requests"] = "1"
+}
+
+func generateCanvas(fp map[string]interface{}, cfg Config) {
+	fp["canvas:noise:enabled"] = cfg.CanvasNoise
+	if cfg.CanvasNoise {
+		if cfg.CanvasNoiseSeed != 0 {
+			fp["canvas:noise:seed"] = cfg.CanvasNoiseSeed
+		} else {
+			fp["canvas:noise:seed"] = randInt(-1000, 1000)
+		}
+		fp["canvas:noise:offset"] = 0.0001
+	}
+}
+
+func generateAudio(fp map[string]interface{}, cfg Config) {
+	sampleRate := cfg.AudioSampleRate
+	if sampleRate == 0 {
+		sampleRate = 48000
+	}
+	fp["AudioContext:sampleRate"] = sampleRate
+	fp["AudioContext:maxChannelCount"] = 6
+}
+
+func generateConnection(fp map[string]interface{}) {
+	fp["connection.effectiveType"] = "4g"
+	fp["connection.downlink"] = 10
+	fp["connection.rtt"] = randInt(50, 150)
+	fp["connection.saveData"] = false
+}
+
+func generateBattery(fp map[string]interface{}) {
+	fp["battery:charging"] = true
+	fp["battery:chargingTime"] = 0
+	fp["battery:dischargingTime"] = nil
+	fp["battery:level"] = 0.85
+}
+
+func generateMediaDevices(fp map[string]interface{}) {
+	fp["mediaDevices:enabled"] = true
+	fp["mediaDevices:micros"] = 1
+	fp["mediaDevices:speakers"] = 1
+	fp["mediaDevices:webcams"] = 0
+}
+
+func generateTimezoneLocale(fp map[string]interface{}, cfg Config) {
+	fp["timezone"] = cfg.Timezone
+
+	lang := cfg.Locale
+	region := "US"
+	if len(lang) >= 5 && lang[2] == '-' {
+		region = lang[3:5]
+	}
+
+	fp["locale:language"] = lang
+	fp["locale:region"] = region
+}
+
+func generateFonts(fp map[string]interface{}, cfg Config) {
+	var fonts []string
+
+	switch cfg.OS {
+	case "linux":
+		fonts = linuxFonts
+	case "macos":
+		fonts = macosFonts
+	case "windows":
+		fonts = windowsFonts
+	default:
+		fonts = linuxFonts
+	}
+
+	fp["fonts"] = fonts
+	fp["fonts:noise:seed"] = randInt(0, 1073741823)
+}
+
+func generateGeolocation(fp map[string]interface{}) {
+	fp["geolocation:latitude"] = nil
+	fp["geolocation:longitude"] = nil
+	fp["geolocation:accuracy"] = nil
+}
