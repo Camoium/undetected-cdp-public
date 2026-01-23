@@ -136,6 +136,7 @@ func Launch(opts ...Option) (*Browser, error) {
 			AudioNoise:          cfg.Fingerprint.AudioNoise,
 			CanvasNoiseSeed:     cfg.Fingerprint.CanvasNoiseSeed,
 			AudioSampleRate:     cfg.Fingerprint.AudioSampleRate,
+			FontNoiseSeed:       cfg.Fingerprint.FontNoiseSeed,
 		}
 		fp, err := fingerprint.Generate(fpConfig)
 		if err != nil {
@@ -156,6 +157,12 @@ func Launch(opts ...Option) (*Browser, error) {
 		}
 	}
 
+	// Determine target OS for fontconfig selection
+	var targetOS string
+	if cfg.Fingerprint != nil && cfg.Fingerprint.OS != "" {
+		targetOS = cfg.Fingerprint.OS
+	}
+
 	chrome, err := launcher.Launch(ctx, launcher.Options{
 		Headless:           cfg.Headless,
 		UserDataDir:        cfg.UserDataDir,
@@ -163,6 +170,7 @@ func Launch(opts ...Option) (*Browser, error) {
 		Args:               cfg.Args,
 		Proxy:              proxy,
 		FingerprintEnvVars: fpEnvVars,
+		TargetOS:           targetOS,
 	})
 	if err != nil {
 		cancel()

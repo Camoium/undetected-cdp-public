@@ -30,12 +30,20 @@ type Options struct {
 	Args               []string
 	Proxy              *Proxy
 	FingerprintEnvVars map[string]string
+	TargetOS           string // Target OS for fontconfig selection (linux, windows, macos)
 }
 
 type Proxy struct {
 	Server   string
 	Username string
 	Password string
+}
+
+// FontConfigPaths holds the paths for fontconfig environment variables
+type FontConfigPaths struct {
+	ConfigPath string // FONTCONFIG_PATH - directory containing fonts.conf
+	ConfigFile string // FONTCONFIG_FILE - full path to fonts.conf
+	FontsDir   string // Directory containing font files
 }
 
 func Launch(ctx context.Context, opts Options) (*Chrome, error) {
@@ -72,19 +80,6 @@ func Launch(ctx context.Context, opts Options) (*Chrome, error) {
 	args := []string{
 		fmt.Sprintf("--remote-debugging-port=%d", port),
 		fmt.Sprintf("--user-data-dir=%s", c.userDataDir),
-		"--no-first-run",
-		"--no-default-browser-check",
-		"--disable-background-networking",
-		"--disable-client-side-phishing-detection",
-		"--disable-default-apps",
-		"--disable-extensions",
-		"--disable-hang-monitor",
-		"--disable-popup-blocking",
-		"--disable-prompt-on-repost",
-		"--disable-sync",
-		"--disable-translate",
-		"--metrics-recording-only",
-		"--safebrowsing-disable-auto-update",
 	}
 
 	if opts.Headless {
@@ -101,11 +96,21 @@ func Launch(ctx context.Context, opts Options) (*Chrome, error) {
 	c.cmd = exec.Command(path, args...)
 	c.cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 
-	if len(opts.FingerprintEnvVars) > 0 {
-		c.cmd.Env = os.Environ()
-		for k, v := range opts.FingerprintEnvVars {
-			c.cmd.Env = append(c.cmd.Env, k+"="+v)
+	// Always set environment variables
+	c.cmd.Env = os.Environ()
+
+	// Set fontconfig paths based on target OS if specified
+	if opts.TargetOS != "" {
+		fontconfigPaths := detectFontConfigPaths(path, opts.TargetOS)
+		if fontconfigPaths != nil {
+			c.cmd.Env = append(c.cmd.Env, "FONTCONFIG_PATH="+fontconfigPaths.ConfigPath)
+			c.cmd.Env = append(c.cmd.Env, "FONTCONFIG_FILE="+fontconfigPaths.ConfigFile)
 		}
+	}
+
+	// Add fingerprint environment variables
+	for k, v := range opts.FingerprintEnvVars {
+		c.cmd.Env = append(c.cmd.Env, k+"="+v)
 	}
 
 	if err := c.cmd.Start(); err != nil {
@@ -240,4 +245,39 @@ func freePort() (int, error) {
 	}
 	defer l.Close()
 	return l.Addr().(*net.TCPAddr).Port, nil
+}
+
+// detectFontConfigPaths finds the fontconfig paths for the given target OS
+// relative to the Chrome executable path.
+// It looks for bundle/fontconfigs/{targetOS}/fonts.conf
+func detectFontConfigPaths(executablePath, targetOS string) *FontConfigPaths {
+	if executablePath == "" || targetOS == "" {
+		return nil
+	}
+
+	// Get the directory containing the Chrome executable
+	exeDir := filepath.Dir(executablePath)
+
+	// Check for bundle directory relative to executable
+	bundlePaths := []string{
+		filepath.Join(exeDir, "bundle", "fontconfigs", targetOS),
+		filepath.Join(exeDir, "..", "bundle", "fontconfigs", targetOS),
+		filepath.Join(exeDir, "..", "..", "bundle", "fontconfigs", targetOS),
+		filepath.Join(exeDir, "..", "..", "..", "..", "bundle", "fontconfigs", targetOS),
+	}
+
+	for _, configPath := range bundlePaths {
+		configFile := filepath.Join(configPath, "fonts.conf")
+		if _, err := os.Stat(configFile); err == nil {
+			// Also look for fonts directory
+			fontsDir := filepath.Join(configPath, "fonts")
+			return &FontConfigPaths{
+				ConfigPath: configPath,
+				ConfigFile: configFile,
+				FontsDir:   fontsDir,
+			}
+		}
+	}
+
+	return nil
 }

@@ -236,7 +236,13 @@ func generateFonts(fp map[string]interface{}, cfg Config) {
 	}
 
 	fp["fonts"] = fonts
-	fp["fonts:noise:seed"] = randInt(0, 1073741823)
+
+	// Use provided seed or generate random
+	if cfg.FontNoiseSeed != 0 {
+		fp["fonts:noise:seed"] = cfg.FontNoiseSeed
+	} else {
+		fp["fonts:noise:seed"] = randInt(0, 1073741823)
+	}
 }
 
 func generateGeolocation(fp map[string]interface{}) {
