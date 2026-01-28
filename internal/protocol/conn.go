@@ -15,6 +15,7 @@ type Conn struct {
 	listeners  map[string][]func(json.RawMessage)
 	mu         sync.RWMutex
 	listenerMu sync.RWMutex
+	writeMu    sync.Mutex // protects concurrent websocket writes
 	done       chan struct{}
 	closeOnce  sync.Once
 }
@@ -146,7 +147,10 @@ func (c *Conn) callInternal(method, sessionID string, params interface{}) (json.
 		c.mu.Unlock()
 	}()
 
-	if err := c.ws.WriteMessage(websocket.TextMessage, data); err != nil {
+	c.writeMu.Lock()
+	err = c.ws.WriteMessage(websocket.TextMessage, data)
+	c.writeMu.Unlock()
+	if err != nil {
 		return nil, err
 	}
 

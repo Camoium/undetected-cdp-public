@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>WebGL2 Leak Test</title>
+    <style>
+        body {
+            font-family: monospace;
+            background: #1a1a2e;
+            color: #eee;
+            padding: 20px;
+        }
+
+        .ok {
+            color: #22c55e;
+        }
+
+        .bad {
+            color: #ef4444;
+        }
+
+        pre {
+            background: #000;
+            padding: 15px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>WebGL2 Leak Test</h1>
+    <canvas id="gl"></canvas>
+    <pre id="output"></pre>
+    <script>
+        const out = document.getElementById('output');
+        const canvas = document.getElementById('gl');
+
+        function test(name, ctx) {
+            if (!ctx) {
+                out.textContent += `${name}: NOT SUPPORTED\n`;
+                return;
+            }
+            const ext = ctx.getExtension('WEBGL_debug_renderer_info');
+            out.textContent += `\n=== ${name} ===\n`;
+            out.textContent += `GL_VENDOR: ${ctx.getParameter(ctx.VENDOR)}\n`;
+            out.textContent += `GL_RENDERER: ${ctx.getParameter(ctx.RENDERER)}\n`;
+            out.textContent += `UNMASKED_VENDOR: ${ext ? ctx.getParameter(ext.UNMASKED_VENDOR_WEBGL) : 'N/A'}\n`;
+            out.textContent += `UNMASKED_RENDERER: ${ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'N/A'}\n`;
+            out.textContent += `VERSION: ${ctx.getParameter(ctx.VERSION)}\n`;
+        }
+
+        test('WebGL1', canvas.getContext('webgl'));
+        test('WebGL2', canvas.getContext('webgl2'));
+
+        // Check if WebGL1 and WebGL2 have same values
+        const gl1 = canvas.getContext('webgl');
+        const gl2 = canvas.getContext('webgl2');
+        if (gl1 && gl2) {
+            const ext1 = gl1.getExtension('WEBGL_debug_renderer_info');
+            const ext2 = gl2.getExtension('WEBGL_debug_renderer_info');
+            if (ext1 && ext2) {
+                const match = gl1.getParameter(ext1.UNMASKED_RENDERER_WEBGL) ===
+                    gl2.getParameter(ext2.UNMASKED_RENDERER_WEBGL);
+                out.textContent += `\n=== CONSISTENCY CHECK ===\n`;
+                out.textContent += `WebGL1 and WebGL2 Renderer Match: ${match ? 'YES ✓' : 'NO ✗ (LEAK!)'}\n`;
+            }
+        }
+    </script>
+</body>
+
+</html>

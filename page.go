@@ -64,9 +64,12 @@ func (p *Page) setupProxyAuth(username, password string) error {
 		if err := json.Unmarshal(params, &event); err != nil {
 			return
 		}
-		p.callSession("Fetch.continueRequest", map[string]interface{}{
+		_, err2 := p.callSession("Fetch.continueRequest", map[string]interface{}{
 			"requestId": event.RequestID,
 		})
+		if err2 != nil {
+			return
+		}
 	})
 
 	return nil

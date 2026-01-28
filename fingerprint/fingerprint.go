@@ -10,6 +10,7 @@ import (
 
 type Config struct {
 	OS                  string
+	OSVersion           string // e.g. "10", "11" for Windows; "14", "15" for macOS; "6.5.0" for Linux
 	Locale              string
 	Timezone            string
 	Screen              Screen
@@ -63,7 +64,7 @@ func Generate(cfg Config) (map[string]interface{}, error) {
 	generateBattery(fp)
 	generateMediaDevices(fp)
 	generateFonts(fp, cfg)
-	generateGeolocation(fp)
+	generateGeolocation(fp, cfg)
 	generatePermissions(fp, cfg)
 
 	if err := generateWebGL(fp, cfg); err != nil {

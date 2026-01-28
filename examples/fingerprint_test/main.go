@@ -11,13 +11,15 @@ import (
 
 func main() {
 	cfg := fingerprint.Config{
-		OS:                  "windows",
+		OS:        "windows",
+		OSVersion: "10", // Windows 11 (use "10" for Windows 10)
+		//OS:                  "linux",
+		//OSVersion:           "6.5", // Linux kernel version
 		Locale:              "en-US",
-		Timezone:            "America/New_York",
-		Screen:              fingerprint.Screen{Width: 1920, Height: 1080},
 		DeviceMemory:        8,
 		HardwareConcurrency: 8,
 		CanvasNoise:         true,
+		CanvasNoiseSeed:     2333,
 	}
 
 	fp, err := fingerprint.Generate(cfg)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"sync"
 	"time"
 
@@ -39,7 +40,8 @@ type Proxy struct {
 }
 
 type FingerprintConfig struct {
-	OS                  string
+	OS                  string // windows, macos, linux
+	OSVersion           string // e.g. "10", "11" for Windows; "14", "15" for macOS; "6.5" for Linux
 	Locale              string
 	Timezone            string
 	ScreenWidth         int
@@ -55,6 +57,14 @@ type FingerprintConfig struct {
 	AudioSampleRate     int               // Audio sample rate (0 = default 48000)
 	FontNoiseSeed       int               // Seed for font noise (0 = random)
 	Permissions         map[string]string // Permission states, e.g. {"notifications": "granted"}
+	Geolocation         *GeoConfig        // Geolocation coordinates for spoofing
+}
+
+// GeoConfig holds geolocation spoofing coordinates
+type GeoConfig struct {
+	Latitude  float64
+	Longitude float64
+	Accuracy  float64 // Accuracy in meters (default: 10)
 }
 
 type Option func(*LaunchOptions)
@@ -125,6 +135,7 @@ func Launch(opts ...Option) (*Browser, error) {
 	if cfg.Fingerprint != nil {
 		fpConfig := fingerprint.Config{
 			OS:                  cfg.Fingerprint.OS,
+			OSVersion:           cfg.Fingerprint.OSVersion,
 			Locale:              cfg.Fingerprint.Locale,
 			Timezone:            cfg.Fingerprint.Timezone,
 			Screen:              fingerprint.Screen{Width: cfg.Fingerprint.ScreenWidth, Height: cfg.Fingerprint.ScreenHeight},
@@ -140,6 +151,14 @@ func Launch(opts ...Option) (*Browser, error) {
 			FontNoiseSeed:       cfg.Fingerprint.FontNoiseSeed,
 			Permissions:         cfg.Fingerprint.Permissions,
 		}
+		// Map geolocation if provided
+		if cfg.Fingerprint.Geolocation != nil {
+			fpConfig.Geolocation = &fingerprint.Geolocation{
+				Latitude:  cfg.Fingerprint.Geolocation.Latitude,
+				Longitude: cfg.Fingerprint.Geolocation.Longitude,
+				Accuracy:  cfg.Fingerprint.Geolocation.Accuracy,
+			}
+		}
 		fp, err := fingerprint.Generate(fpConfig)
 		if err != nil {
 			cancel()
@@ -150,6 +169,15 @@ func Launch(opts ...Option) (*Browser, error) {
 			cancel()
 			return nil, wrapError("fingerprint", err)
 		}
+
+		// save fp data to json file
+		fileName := fmt.Sprintf("fingerprint_%s.json", cfg.Fingerprint.OS)
+		err = saveToFile(fp, fileName)
+		if err != nil {
+			log.Fatal(err)
+		}
+		fmt.Printf("Fingerprint data saved to %s\n", fileName)
+
 		fpEnvVars = fingerprint.ChunkConfig(fpJSON, 32000)
 
 		// Extract and set actual window size from fingerprint config
@@ -191,6 +219,16 @@ func Launch(opts ...Option) (*Browser, error) {
 		conn:   conn,
 		ctx:    ctx,
 		cancel: cancel,
+	}
+
+	// Store timezone and geolocation for CDP emulation
+	if cfg.Fingerprint != nil {
+		if cfg.Fingerprint.Timezone != "" {
+			b.timezone = cfg.Fingerprint.Timezone
+		}
+		if cfg.Fingerprint.Geolocation != nil {
+			b.geolocation = cfg.Fingerprint.Geolocation
+		}
 	}
 
 	if cfg.Proxy != nil && cfg.Proxy.Username != "" {

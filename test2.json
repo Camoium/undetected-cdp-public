@@ -1,0 +1,567 @@
+{
+  "products": {
+    "identification": {
+      "data": {
+        "visitorId": "80nKe1NIUDfsHY06S5LI",
+        "requestId": "1769273668828.hazyk8",
+        "browserDetails": {
+          "browserName": "Firefox",
+          "browserMajorVersion": "142",
+          "browserFullVersion": "142.0",
+          "os": "Windows",
+          "osVersion": "10",
+          "device": "Other",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:142.0) Gecko/20100101 Firefox/142.0"
+        },
+        "incognito": false,
+        "ip": "103.157.94.30",
+        "ipLocation": {
+          "accuracyRadius": 5000,
+          "latitude": 24.24984,
+          "longitude": 89.91655,
+          "postalCode": "1910",
+          "timezone": "Asia/Dhaka",
+          "city": {
+            "name": "Tāngāil"
+          },
+          "country": {
+            "code": "BD",
+            "name": "Bangladesh"
+          },
+          "continent": {
+            "code": "AS",
+            "name": "Asia"
+          },
+          "subdivisions": [
+            {
+              "isoCode": "C",
+              "name": "Dhaka Division"
+            }
+          ]
+        },
+        "linkedId": "session_id_b09a46e2",
+        "timestamp": 1769273668838,
+        "time": "2026-01-24T16:54:28Z",
+        "url": "https://demo.fingerprint.com/playground",
+        "tag": {},
+        "confidence": {
+          "score": 1,
+          "revision": "v1.1"
+        },
+        "visitorFound": true,
+        "firstSeenAt": {
+          "global": "2026-01-24T16:54:28.078Z",
+          "subscription": "2026-01-24T16:54:28.078Z"
+        },
+        "lastSeenAt": {
+          "global": "2026-01-24T16:54:28.747Z",
+          "subscription": "2026-01-24T16:54:28.747Z"
+        },
+        "replayed": false,
+        "sdk": {
+          "platform": "js",
+          "version": "4.0.0",
+          "integrations": [
+            {
+              "name": "fingerprintjs-pro-cloudfront",
+              "version": "2.1.1"
+            },
+            {
+              "name": "fingerprintjs-pro-cloudfront",
+              "version": "2.1.1"
+            },
+            {
+              "name": "fingerprintjs-pro-react",
+              "version": "3.0.0-test.2"
+            }
+          ]
+        },
+        "environmentId": "ae_83d51ca3dcde8777"
+      }
+    },
+    "botd": {
+      "data": {
+        "bot": {
+          "result": "notDetected"
+        },
+        "linkedId": "session_id_b09a46e2",
+        "url": "https://demo.fingerprint.com/playground",
+        "ip": "103.157.94.30",
+        "time": "2026-01-24T16:54:28.911Z",
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:142.0) Gecko/20100101 Firefox/142.0",
+        "requestId": "1769273668828.hazyk8"
+      }
+    },
+    "rootApps": {
+      "data": {
+        "result": false
+      }
+    },
+    "emulator": {
+      "data": {
+        "result": false
+      }
+    },
+    "ipInfo": {
+      "data": {
+        "v4": {
+          "address": "103.157.94.30",
+          "geolocation": {
+            "accuracyRadius": 5000,
+            "latitude": 24.24984,
+            "longitude": 89.91655,
+            "postalCode": "1910",
+            "timezone": "Asia/Dhaka",
+            "city": {
+              "name": "Tāngāil"
+            },
+            "country": {
+              "code": "BD",
+              "name": "Bangladesh"
+            },
+            "continent": {
+              "code": "AS",
+              "name": "Asia"
+            },
+            "subdivisions": [
+              {
+                "isoCode": "C",
+                "name": "Dhaka Division"
+              }
+            ]
+          },
+          "asn": {
+            "asn": "141346",
+            "name": "Computer Future",
+            "network": "103.157.94.0/23",
+            "type": "isp"
+          },
+          "datacenter": {
+            "result": false,
+            "name": ""
+          }
+        }
+      }
+    },
+    "ipBlocklist": {
+      "data": {
+        "result": false,
+        "details": {
+          "emailSpam": false,
+          "attackSource": false
+        }
+      }
+    },
+    "tor": {
+      "data": {
+        "result": false
+      }
+    },
+    "vpn": {
+      "data": {
+        "result": true,
+        "confidence": "high",
+        "originTimezone": "America/Los_Angeles",
+        "originCountry": "unknown",
+        "methods": {
+          "timezoneMismatch": true,
+          "publicVPN": false,
+          "auxiliaryMobile": false,
+          "osMismatch": true,
+          "relay": false
+        }
+      }
+    },
+    "proxy": {
+      "data": {
+        "result": true,
+        "confidence": "low",
+        "details": {
+          "proxyType": "data_center",
+          "lastSeenAt": "2026-01-21T09:00:00Z"
+        }
+      }
+    },
+    "incognito": {
+      "data": {
+        "result": false
+      }
+    },
+    "tampering": {
+      "data": {
+        "result": true,
+        "anomalyScore": 1,
+        "antiDetectBrowser": false
+      }
+    },
+    "clonedApp": {
+      "data": {
+        "result": false
+      }
+    },
+    "factoryReset": {
+      "data": {
+        "time": "1970-01-01T00:00:00Z",
+        "timestamp": 0
+      }
+    },
+    "jailbroken": {
+      "data": {
+        "result": false
+      }
+    },
+    "frida": {
+      "data": {
+        "result": false
+      }
+    },
+    "privacySettings": {
+      "data": {
+        "result": false
+      }
+    },
+    "virtualMachine": {
+      "data": {
+        "result": false
+      }
+    },
+    "rawDeviceAttributes": {
+      "data": {
+        "languages": {
+          "value": [
+            [
+              "en-US"
+            ],
+            [
+              "en-US",
+              "en"
+            ]
+          ]
+        },
+        "cookiesEnabled": {
+          "value": true
+        },
+        "emoji": {
+          "value": {
+            "bottom": 27,
+            "font": "serif",
+            "height": 19,
+            "left": 8,
+            "right": 1289.3333740234375,
+            "top": 8,
+            "width": 1281.3333740234375,
+            "x": 8,
+            "y": 8
+          }
+        },
+        "forcedColors": {
+          "value": false
+        },
+        "hdr": {
+          "value": false
+        },
+        "colorGamut": {
+          "value": "srgb"
+        },
+        "architecture": {
+          "value": 255
+        },
+        "screenFrame": {
+          "value": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "indexedDB": {
+          "value": true
+        },
+        "invertedColors": {},
+        "localStorage": {
+          "value": true
+        },
+        "fonts": {
+          "value": [
+            "Calibri",
+            "MS UI Gothic",
+            "Marlett",
+            "Segoe UI Light"
+          ]
+        },
+        "monochrome": {
+          "value": 0
+        },
+        "cpuClass": {},
+        "webGlBasics": {
+          "value": {
+            "renderer": "ANGLE (Intel, Intel(R) HD Graphics 400 Direct3D11 vs_5_0 ps_5_0), or similar",
+            "rendererUnmasked": "",
+            "shadingLanguageVersion": "WebGL GLSL ES 1.0",
+            "vendor": "Mozilla",
+            "vendorUnmasked": "",
+            "version": "WebGL 1.0"
+          }
+        },
+        "fontPreferences": {
+          "value": {
+            "apple": 144.39999389648438,
+            "default": 144.39999389648438,
+            "min": 9.399993896484375,
+            "mono": 108.35000610351562,
+            "sans": 144.39999389648438,
+            "serif": 144.39999389648438,
+            "system": 144.39999389648438
+          }
+        },
+        "dateTimeLocale": {
+          "value": "en-US"
+        },
+        "canvas": {
+          "value": {
+            "Geometry": "b6cabfb3c33585ba83aece6773466de0",
+            "Text": "f31192e2ce426862eb39bd07203d8bb2",
+            "Winding": true
+          }
+        },
+        "pdfViewerEnabled": {
+          "value": true
+        },
+        "vendor": {
+          "value": ""
+        },
+        "privateClickMeasurement": {},
+        "math": {
+          "value": "5f030fa7d2e5f9f757bfaf81642eb1a6"
+        },
+        "touchSupport": {
+          "value": {
+            "maxTouchPoints": 0,
+            "touchEvent": false,
+            "touchStart": false
+          }
+        },
+        "platform": {
+          "value": "Win32"
+        },
+        "deviceMemory": {},
+        "openDatabase": {
+          "value": false
+        },
+        "timezone": {
+          "value": "America/Los_Angeles"
+        },
+        "sessionStorage": {
+          "value": true
+        },
+        "audio": {
+          "value": 35.749972093850374
+        },
+        "contrast": {
+          "value": 0
+        },
+        "audioBaseLatency": {
+          "value": -2
+        },
+        "domBlockers": {},
+        "mathML": {
+          "value": {
+            "bottom": 28,
+            "font": "serif",
+            "height": 19,
+            "left": 8,
+            "right": 296.3833312988281,
+            "top": 9,
+            "width": 288.3833312988281,
+            "x": 8,
+            "y": 9
+          }
+        },
+        "webGlExtensions": {
+          "value": {
+            "contextAttributes": "48e630ae802ba2dc7ed36e8728edf4fc",
+            "extensionParameters": "35bc4f7a47b756c838c43e8766bf521b",
+            "extensions": "a3bed76ae4485825923785fcaee43998",
+            "parameters": "f12b884c96f59e408da6969ab6e92369",
+            "shaderPrecisions": "f223dfbcd580cf142da156d93790eb83",
+            "unsupportedExtensions": []
+          }
+        },
+        "plugins": {
+          "value": [
+            {
+              "description": "Portable Document Format",
+              "mimeTypes": [
+                {
+                  "suffixes": "pdf",
+                  "type": "application/pdf"
+                },
+                {
+                  "suffixes": "pdf",
+                  "type": "text/pdf"
+                }
+              ],
+              "name": "PDF Viewer"
+            },
+            {
+              "description": "Portable Document Format",
+              "mimeTypes": [
+                {
+                  "suffixes": "pdf",
+                  "type": "application/pdf"
+                },
+                {
+                  "suffixes": "pdf",
+                  "type": "text/pdf"
+                }
+              ],
+              "name": "Chrome PDF Viewer"
+            },
+            {
+              "description": "Portable Document Format",
+              "mimeTypes": [
+                {
+                  "suffixes": "pdf",
+                  "type": "application/pdf"
+                },
+                {
+                  "suffixes": "pdf",
+                  "type": "text/pdf"
+                }
+              ],
+              "name": "Chromium PDF Viewer"
+            },
+            {
+              "description": "Portable Document Format",
+              "mimeTypes": [
+                {
+                  "suffixes": "pdf",
+                  "type": "application/pdf"
+                },
+                {
+                  "suffixes": "pdf",
+                  "type": "text/pdf"
+                }
+              ],
+              "name": "Microsoft Edge PDF Viewer"
+            },
+            {
+              "description": "Portable Document Format",
+              "mimeTypes": [
+                {
+                  "suffixes": "pdf",
+                  "type": "application/pdf"
+                },
+                {
+                  "suffixes": "pdf",
+                  "type": "text/pdf"
+                }
+              ],
+              "name": "WebKit built-in PDF"
+            }
+          ]
+        },
+        "colorDepth": {
+          "value": 24
+        },
+        "vendorFlavors": {
+          "value": []
+        },
+        "hardwareConcurrency": {
+          "value": 8
+        },
+        "screenResolution": {
+          "value": [
+            1920,
+            1080
+          ]
+        },
+        "osCpu": {
+          "value": "Windows NT 10.0; Win64; x64"
+        },
+        "reducedMotion": {
+          "value": false
+        }
+      }
+    },
+    "highActivity": {
+      "data": {
+        "result": false
+      }
+    },
+    "locationSpoofing": {
+      "data": {
+        "result": false
+      }
+    },
+    "suspectScore": {
+      "data": {
+        "result": 35
+      }
+    },
+    "velocity": {
+      "data": {
+        "distinctIp": {
+          "intervals": {
+            "5m": 1,
+            "1h": 1,
+            "24h": 1
+          }
+        },
+        "distinctLinkedId": {
+          "intervals": {
+            "5m": 1,
+            "1h": 1,
+            "24h": 1
+          }
+        },
+        "distinctCountry": {
+          "intervals": {
+            "5m": 1,
+            "1h": 1,
+            "24h": 1
+          }
+        },
+        "events": {
+          "intervals": {
+            "5m": 3,
+            "1h": 3,
+            "24h": 3
+          }
+        },
+        "ipEvents": {
+          "intervals": {
+            "5m": 3,
+            "1h": 12,
+            "24h": 18
+          }
+        },
+        "distinctIpByLinkedId": {
+          "intervals": {
+            "5m": 1,
+            "1h": 1,
+            "24h": 1
+          }
+        },
+        "distinctVisitorIdByLinkedId": {
+          "intervals": {
+            "5m": 1,
+            "1h": 1,
+            "24h": 1
+          }
+        }
+      }
+    },
+    "developerTools": {
+      "data": {
+        "result": false
+      }
+    },
+    "mitmAttack": {
+      "data": {
+        "result": false
+      }
+    },
+    "proximity": {}
+  }
+}

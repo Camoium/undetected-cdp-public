@@ -142,6 +142,10 @@ func generateWebGL(fp map[string]interface{}, cfg Config) error {
 		fp[k] = v
 	}
 
+	// Post-process GL_VERSION and SHADING_LANGUAGE_VERSION to match real Chrome format
+	// Chrome returns: "WebGL 1.0 (OpenGL ES 2.0 Chromium)" not just "WebGL 1.0"
+	fixWebGLVersionFormats(fp)
+
 	return nil
 }
 
@@ -208,5 +212,42 @@ func generateFallbackWebGL(fp map[string]interface{}, cfg Config) {
 		"36349": 1024,
 		"37445": "Google Inc. (Intel)",
 		"37446": "ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)",
+	}
+}
+
+// fixWebGLVersionFormats converts simplified GL_VERSION values to match real Chrome format.
+// Chrome returns: "WebGL 1.0 (OpenGL ES 2.0 Chromium)" not just "WebGL 1.0"
+// This prevents BrowserScan from detecting the format mismatch.
+func fixWebGLVersionFormats(fp map[string]interface{}) {
+	// Fix webGl:parameters
+	if params, ok := fp["webGl:parameters"].(map[string]interface{}); ok {
+		// GL_VERSION (7938): "WebGL 1.0" -> "WebGL 1.0 (OpenGL ES 2.0 Chromium)"
+		if v, exists := params["7938"]; exists {
+			if vs, ok := v.(string); ok && vs == "WebGL 1.0" {
+				params["7938"] = "WebGL 1.0 (OpenGL ES 2.0 Chromium)"
+			}
+		}
+		// SHADING_LANGUAGE_VERSION (35724): add suffix
+		if v, exists := params["35724"]; exists {
+			if vs, ok := v.(string); ok && vs == "WebGL GLSL ES 1.0" {
+				params["35724"] = "WebGL GLSL ES 1.0 (OpenGL ES GLSL ES 1.0 Chromium)"
+			}
+		}
+	}
+
+	// Fix webGl2:parameters
+	if params, ok := fp["webGl2:parameters"].(map[string]interface{}); ok {
+		// WebGL2 GL_VERSION (7938): "WebGL 2.0" -> "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+		if v, exists := params["7938"]; exists {
+			if vs, ok := v.(string); ok && vs == "WebGL 2.0" {
+				params["7938"] = "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+			}
+		}
+		// SHADING_LANGUAGE_VERSION (35724): add suffix
+		if v, exists := params["35724"]; exists {
+			if vs, ok := v.(string); ok && vs == "WebGL GLSL ES 3.00" {
+				params["35724"] = "WebGL GLSL ES 3.00 (OpenGL ES GLSL ES 3.0 Chromium)"
+			}
+		}
 	}
 }

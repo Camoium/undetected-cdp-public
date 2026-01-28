@@ -1,9 +1,11 @@
 package launcher
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net"
 	"net/http"
 	"os"
@@ -21,6 +23,7 @@ type Chrome struct {
 	tempDir     bool
 	port        int
 	wsURL       string
+	stderr      *bytes.Buffer
 }
 
 type Options struct {
@@ -75,6 +78,8 @@ func Launch(ctx context.Context, opts Options) (*Chrome, error) {
 		c.tempDir = true
 	} else {
 		c.userDataDir = opts.UserDataDir
+		// Clean up stale Chrome lock files from previous crashed sessions
+		cleanupStaleLockFiles(opts.UserDataDir)
 	}
 
 	args := []string{
@@ -96,6 +101,10 @@ func Launch(ctx context.Context, opts Options) (*Chrome, error) {
 	c.cmd = exec.Command(path, args...)
 	c.cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 
+	// Capture stderr for debugging
+	c.stderr = &bytes.Buffer{}
+	c.cmd.Stderr = c.stderr
+
 	// Always set environment variables
 	c.cmd.Env = os.Environ()
 
@@ -103,14 +112,28 @@ func Launch(ctx context.Context, opts Options) (*Chrome, error) {
 	if opts.TargetOS != "" {
 		fontconfigPaths := detectFontConfigPaths(path, opts.TargetOS)
 		if fontconfigPaths != nil {
+			fmt.Printf("[undetected-cdp] FontConfig detected for OS=%s:\n", opts.TargetOS)
+			fmt.Printf("  FONTCONFIG_PATH=%s\n", fontconfigPaths.ConfigPath)
+			fmt.Printf("  FONTCONFIG_FILE=%s\n", fontconfigPaths.ConfigFile)
 			c.cmd.Env = append(c.cmd.Env, "FONTCONFIG_PATH="+fontconfigPaths.ConfigPath)
 			c.cmd.Env = append(c.cmd.Env, "FONTCONFIG_FILE="+fontconfigPaths.ConfigFile)
+		} else {
+			fmt.Printf("[undetected-cdp] WARNING: FontConfig not found for OS=%s near %s\n", opts.TargetOS, path)
 		}
 	}
 
 	// Add fingerprint environment variables
-	for k, v := range opts.FingerprintEnvVars {
-		c.cmd.Env = append(c.cmd.Env, k+"="+v)
+	if len(opts.FingerprintEnvVars) > 0 {
+		fmt.Printf("[undetected-cdp] Setting %d fingerprint env vars\n", len(opts.FingerprintEnvVars))
+		for k, v := range opts.FingerprintEnvVars {
+			c.cmd.Env = append(c.cmd.Env, k+"="+v)
+			// Debug: show first 100 chars of each chunk
+			preview := v
+			if len(preview) > 100 {
+				preview = preview[:100] + "..."
+			}
+			fmt.Printf("[undetected-cdp] %s=%s\n", k, preview)
+		}
 	}
 
 	if err := c.cmd.Start(); err != nil {
@@ -119,6 +142,9 @@ func Launch(ctx context.Context, opts Options) (*Chrome, error) {
 
 	wsURL, err := c.waitForDevTools(ctx)
 	if err != nil {
+		if c.stderr.Len() > 0 {
+			log.Printf("Chrome stderr:\n%s", c.stderr.String())
+		}
 		c.Close()
 		return nil, err
 	}
@@ -210,7 +236,6 @@ func findChrome() (string, error) {
 	default:
 		candidates = []string{
 			filepath.Join(homeDir, ".local/share/camoium/chrome"),
-			filepath.Join(homeDir, ".local/share/camoium/ungoogled-chromium"),
 			"/opt/camoium/chrome",
 			"google-chrome",
 			"google-chrome-stable",
@@ -249,7 +274,7 @@ func freePort() (int, error) {
 
 // detectFontConfigPaths finds the fontconfig paths for the given target OS
 // relative to the Chrome executable path.
-// It looks for bundle/fontconfigs/{targetOS}/fonts.conf
+// It looks for fontconfig/{targetOS}/fonts.conf (Chromiox build structure)
 func detectFontConfigPaths(executablePath, targetOS string) *FontConfigPaths {
 	if executablePath == "" || targetOS == "" {
 		return nil
@@ -258,15 +283,18 @@ func detectFontConfigPaths(executablePath, targetOS string) *FontConfigPaths {
 	// Get the directory containing the Chrome executable
 	exeDir := filepath.Dir(executablePath)
 
-	// Check for bundle directory relative to executable
-	bundlePaths := []string{
+	// Check for fontconfig directory relative to executable
+	// Chromiox uses: fontconfig/{linux,macos,windows}/fonts.conf
+	configPaths := []string{
+		filepath.Join(exeDir, "fontconfig", targetOS),
+		filepath.Join(exeDir, "..", "fontconfig", targetOS),
+		filepath.Join(exeDir, "..", "..", "fontconfig", targetOS),
+		// Legacy bundle paths for compatibility
 		filepath.Join(exeDir, "bundle", "fontconfigs", targetOS),
 		filepath.Join(exeDir, "..", "bundle", "fontconfigs", targetOS),
-		filepath.Join(exeDir, "..", "..", "bundle", "fontconfigs", targetOS),
-		filepath.Join(exeDir, "..", "..", "..", "..", "bundle", "fontconfigs", targetOS),
 	}
 
-	for _, configPath := range bundlePaths {
+	for _, configPath := range configPaths {
 		configFile := filepath.Join(configPath, "fonts.conf")
 		if _, err := os.Stat(configFile); err == nil {
 			// Also look for fonts directory
@@ -280,4 +308,19 @@ func detectFontConfigPaths(executablePath, targetOS string) *FontConfigPaths {
 	}
 
 	return nil
+}
+
+// cleanupStaleLockFiles removes Chrome's lock files from a user data directory.
+// These files may be left behind if Chrome crashes or is killed without proper shutdown,
+// preventing new instances from starting with the same profile.
+func cleanupStaleLockFiles(userDataDir string) {
+	lockFiles := []string{
+		"SingletonLock",
+		"SingletonSocket",
+		"SingletonCookie",
+	}
+	for _, name := range lockFiles {
+		path := filepath.Join(userDataDir, name)
+		os.Remove(path) // ignore errors - file may not exist
+	}
 }

@@ -8,16 +8,17 @@ func generateNavigator(fp map[string]interface{}, cfg Config) {
 		ua = buildUserAgent(cfg)
 	}
 
-	platform := "Linux x86_64"
-	appVersion := "5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+	osInfo := GetOSVersionInfo(cfg.OS, cfg.OSVersion)
+	platform := osInfo.Platform
 
+	var appVersion string
 	switch cfg.OS {
 	case "windows":
-		platform = "Win32"
-		appVersion = "5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+		appVersion = fmt.Sprintf("5.0 (%s; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", osInfo.UAFragment)
 	case "macos":
-		platform = "MacIntel"
-		appVersion = "5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+		appVersion = fmt.Sprintf("5.0 (Macintosh; Intel %s) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", osInfo.UAFragment)
+	default:
+		appVersion = fmt.Sprintf("5.0 (%s) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", osInfo.UAFragment)
 	}
 
 	fp["navigator.userAgent"] = ua
@@ -57,27 +58,29 @@ func generateNavigator(fp map[string]interface{}, cfg Config) {
 }
 
 func buildUserAgent(cfg Config) string {
+	osInfo := GetOSVersionInfo(cfg.OS, cfg.OSVersion)
 	switch cfg.OS {
 	case "windows":
-		return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+		return fmt.Sprintf("Mozilla/5.0 (%s; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", osInfo.UAFragment)
 	case "macos":
-		return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+		return fmt.Sprintf("Mozilla/5.0 (Macintosh; Intel %s) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", osInfo.UAFragment)
 	default:
-		return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+		return fmt.Sprintf("Mozilla/5.0 (%s) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", osInfo.UAFragment)
 	}
 }
 
 func generateUserAgentData(fp map[string]interface{}, cfg Config) {
-	platform := "Linux"
-	platformVersion := "6.5.0"
+	osInfo := GetOSVersionInfo(cfg.OS, cfg.OSVersion)
+	platformVersion := osInfo.PlatformVersion
 
+	var platform string
 	switch cfg.OS {
 	case "windows":
 		platform = "Windows"
-		platformVersion = "15.0.0"
 	case "macos":
 		platform = "macOS"
-		platformVersion = "10.15.7"
+	default:
+		platform = "Linux"
 	}
 
 	fp["navigator.userAgentData.brands"] = []map[string]string{
@@ -134,15 +137,17 @@ func generateHeaders(fp map[string]interface{}, cfg Config) {
 		ua = buildUserAgent(cfg)
 	}
 
-	platform := "Linux"
-	platformVersion := "6.5.0"
+	osInfo := GetOSVersionInfo(cfg.OS, cfg.OSVersion)
+	platformVersion := osInfo.PlatformVersion
+
+	var platform string
 	switch cfg.OS {
 	case "windows":
 		platform = "Windows"
-		platformVersion = "15.0.0"
 	case "macos":
 		platform = "macOS"
-		platformVersion = "10.15.7"
+	default:
+		platform = "Linux"
 	}
 
 	fp["headers.User-Agent"] = ua
@@ -185,6 +190,25 @@ func generateAudio(fp map[string]interface{}, cfg Config) {
 	}
 	fp["AudioContext:sampleRate"] = sampleRate
 	fp["AudioContext:maxChannelCount"] = 6
+
+	// Audio latency values (in seconds)
+	// baseLatency: The base latency of the AudioContext
+	// outputLatency: The output latency of the audio context
+	// These values vary by OS and audio hardware
+	switch cfg.OS {
+	case "windows":
+		// Windows typically has higher latency due to WASAPI/DirectSound
+		fp["AudioContext:baseLatency"] = 0.01   // 10ms - typical for Windows
+		fp["AudioContext:outputLatency"] = 0.02 // 20ms
+	case "macos":
+		// macOS CoreAudio has lower latency
+		fp["AudioContext:baseLatency"] = 0.005333333333333333   // ~5.3ms
+		fp["AudioContext:outputLatency"] = 0.013333333333333334 // ~13.3ms
+	default: // linux
+		// Linux with PulseAudio/ALSA
+		fp["AudioContext:baseLatency"] = 0.005333333333333333   // ~5.3ms
+		fp["AudioContext:outputLatency"] = 0.010666666666666666 // ~10.7ms
+	}
 }
 
 func generateConnection(fp map[string]interface{}) {
@@ -222,20 +246,10 @@ func generateTimezoneLocale(fp map[string]interface{}, cfg Config) {
 }
 
 func generateFonts(fp map[string]interface{}, cfg Config) {
-	var fonts []string
-
-	switch cfg.OS {
-	case "linux":
-		fonts = linuxFonts
-	case "macos":
-		fonts = macosFonts
-	case "windows":
-		fonts = windowsFonts
-	default:
-		fonts = linuxFonts
-	}
-
+	// Get fonts from fonts.json based on target OS
+	fonts := GetFontsForOS(cfg.OS)
 	fp["fonts"] = fonts
+	fmt.Println("len", cfg.OS, len(fonts))
 
 	// Use provided seed or generate random
 	if cfg.FontNoiseSeed != 0 {
