@@ -23,18 +23,21 @@ func main() {
 			DeviceMemory:        8,
 			HardwareConcurrency: 8,
 			CanvasNoise:         true,
-			CanvasNoiseSeed:     2343,
-			FontNoiseSeed:       12314,
+			CanvasNoiseSeed:     92343,
+			AudioNoise:          true, // Enable OfflineAudioContext fingerprint noise
+			AudioNoiseSeed:      999009,
+			FontNoiseSeed:       1230,
 			Timezone:            "Asia/Tokyo",
-			Geolocation: &cdp.GeoConfig{
-				Latitude:  51.5074, // London
-				Longitude: -0.1278,
-				Accuracy:  10,
+			// Speech synthesis voice spoofing - define custom voices
+			Voices: []cdp.VoiceConfig{
+				{Lang: "en-US", Name: "Google US English", VoiceURI: "Google US English", IsDefault: true, IsLocalService: false},
+				{Lang: "en-GB", Name: "Google UK English Female", VoiceURI: "Google UK English Female", IsDefault: false, IsLocalService: false},
+				{Lang: "ja-JP", Name: "Google 日本語", VoiceURI: "Google 日本語", IsDefault: false, IsLocalService: false},
 			},
 		}),
 		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
 		//cdp.WithHeadless(true),
-		cdp.WithUserDataDir("/tmp/chromiox_mixed_09"),
+		cdp.WithUserDataDir("/tmp/chromiox_mixed_10"),
 		//cdp.WithProxy(cdp.Proxy{
 		//	Server:   "http://82.22.73.75:7281",
 		//	Username: "lnvmpyru",
@@ -59,7 +62,8 @@ func main() {
 	//targetUrl := "https://deviceandbrowserinfo.com/are_you_a_bot"
 	//targetUrl := "https://bot-detector.rebrowser.net/"
 	//targetUrl := "https://browserleaks.com/fonts"
-	targetUrl := "https://www.browserscan.net"
+	//targetUrl := "https://www.browserscan.net"
+	targetUrl := "file:///home/uzzalh/Workplace/github/uzzalhcse/undetected-cdp/examples/antibot/mixed/fingerprint-test.html"
 	//targetUrl := "https://shop.newbalance.jp/pd/UG1001.html"
 	//targetUrl := "https://www.hoka.com/"
 	//targetUrl := "https://www.asics.com/jp/ja-jp/gel-nyc-2055/p/1203A755-020.html"

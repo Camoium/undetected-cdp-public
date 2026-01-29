@@ -209,6 +209,19 @@ func generateAudio(fp map[string]interface{}, cfg Config) {
 		fp["AudioContext:baseLatency"] = 0.005333333333333333   // ~5.3ms
 		fp["AudioContext:outputLatency"] = 0.010666666666666666 // ~10.7ms
 	}
+
+	// Audio noise for OfflineAudioContext fingerprint protection
+	fp["audio:noise:enabled"] = cfg.AudioNoise
+	if cfg.AudioNoise {
+		// Use AudioNoiseSeed if provided, otherwise fall back to CanvasNoiseSeed, then random
+		if cfg.AudioNoiseSeed != 0 {
+			fp["audio:noise:seed"] = cfg.AudioNoiseSeed
+		} else if cfg.CanvasNoiseSeed != 0 {
+			fp["audio:noise:seed"] = cfg.CanvasNoiseSeed
+		} else {
+			fp["audio:noise:seed"] = randInt(0, 1073741823)
+		}
+	}
 }
 
 func generateConnection(fp map[string]interface{}) {
@@ -274,4 +287,22 @@ func generatePermissions(fp map[string]interface{}, cfg Config) {
 		key := "permissions:" + name
 		fp[key] = state
 	}
+}
+
+func generateVoices(fp map[string]interface{}, cfg Config) {
+	if len(cfg.Voices) == 0 {
+		return
+	}
+	// Convert to the format expected by CamoConfig::MVoices()
+	voices := make([]map[string]interface{}, len(cfg.Voices))
+	for i, v := range cfg.Voices {
+		voices[i] = map[string]interface{}{
+			"lang":           v.Lang,
+			"name":           v.Name,
+			"voiceUri":       v.VoiceURI,
+			"isDefault":      v.IsDefault,
+			"isLocalService": v.IsLocalService,
+		}
+	}
+	fp["voices"] = voices
 }

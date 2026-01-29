@@ -14,13 +14,15 @@ import (
 )
 
 type Browser struct {
-	chrome    *launcher.Chrome
-	conn      *protocol.Conn
-	ctx       context.Context
-	cancel    context.CancelFunc
-	pages     []*Page
-	mu        sync.Mutex
-	proxyAuth *Proxy
+	chrome      *launcher.Chrome
+	conn        *protocol.Conn
+	ctx         context.Context
+	cancel      context.CancelFunc
+	pages       []*Page
+	mu          sync.Mutex
+	proxyAuth   *Proxy
+	timezone    string
+	geolocation *GeoConfig
 }
 
 type LaunchOptions struct {
@@ -54,10 +56,12 @@ type FingerprintConfig struct {
 	CanvasNoise         bool              // Enable canvas fingerprint noise
 	AudioNoise          bool              // Enable audio fingerprint noise
 	CanvasNoiseSeed     int               // Seed for canvas noise (0 = random)
+	AudioNoiseSeed      int               // Seed for audio noise (0 = use CanvasNoiseSeed or random)
 	AudioSampleRate     int               // Audio sample rate (0 = default 48000)
 	FontNoiseSeed       int               // Seed for font noise (0 = random)
 	Permissions         map[string]string // Permission states, e.g. {"notifications": "granted"}
 	Geolocation         *GeoConfig        // Geolocation coordinates for spoofing
+	Voices              []VoiceConfig     // Speech synthesis voices to spoof
 }
 
 // GeoConfig holds geolocation spoofing coordinates
@@ -65,6 +69,15 @@ type GeoConfig struct {
 	Latitude  float64
 	Longitude float64
 	Accuracy  float64 // Accuracy in meters (default: 10)
+}
+
+// VoiceConfig represents a speech synthesis voice for spoofing
+type VoiceConfig struct {
+	Lang           string // e.g. "en-US"
+	Name           string // e.g. "Google US English"
+	VoiceURI       string // e.g. "Google US English"
+	IsDefault      bool   // Whether this is the default voice
+	IsLocalService bool   // Whether this is a local (not network) voice
 }
 
 type Option func(*LaunchOptions)
@@ -147,6 +160,7 @@ func Launch(opts ...Option) (*Browser, error) {
 			CanvasNoise:         cfg.Fingerprint.CanvasNoise,
 			AudioNoise:          cfg.Fingerprint.AudioNoise,
 			CanvasNoiseSeed:     cfg.Fingerprint.CanvasNoiseSeed,
+			AudioNoiseSeed:      cfg.Fingerprint.AudioNoiseSeed,
 			AudioSampleRate:     cfg.Fingerprint.AudioSampleRate,
 			FontNoiseSeed:       cfg.Fingerprint.FontNoiseSeed,
 			Permissions:         cfg.Fingerprint.Permissions,
@@ -157,6 +171,19 @@ func Launch(opts ...Option) (*Browser, error) {
 				Latitude:  cfg.Fingerprint.Geolocation.Latitude,
 				Longitude: cfg.Fingerprint.Geolocation.Longitude,
 				Accuracy:  cfg.Fingerprint.Geolocation.Accuracy,
+			}
+		}
+		// Map voices if provided
+		if len(cfg.Fingerprint.Voices) > 0 {
+			fpConfig.Voices = make([]fingerprint.Voice, len(cfg.Fingerprint.Voices))
+			for i, v := range cfg.Fingerprint.Voices {
+				fpConfig.Voices[i] = fingerprint.Voice{
+					Lang:           v.Lang,
+					Name:           v.Name,
+					VoiceURI:       v.VoiceURI,
+					IsDefault:      v.IsDefault,
+					IsLocalService: v.IsLocalService,
+				}
 			}
 		}
 		fp, err := fingerprint.Generate(fpConfig)

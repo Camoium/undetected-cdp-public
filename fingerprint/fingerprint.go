@@ -22,9 +22,26 @@ type Config struct {
 	CanvasNoise         bool
 	AudioNoise          bool
 	CanvasNoiseSeed     int
+	AudioNoiseSeed      int // Seed for audio noise (0 = use CanvasNoiseSeed or random)
 	AudioSampleRate     int
 	FontNoiseSeed       int
 	Permissions         map[string]string // e.g. {"notifications": "granted", "geolocation": "prompt"}
+	Geolocation         *Geolocation      // Geolocation coordinates for spoofing
+	Voices              []Voice           // Speech synthesis voices to spoof
+}
+type Geolocation struct {
+	Latitude  float64
+	Longitude float64
+	Accuracy  float64 // Accuracy in meters (default: 10)
+}
+
+// Voice represents a speech synthesis voice for spoofing
+type Voice struct {
+	Lang           string `json:"lang"`
+	Name           string `json:"name"`
+	VoiceURI       string `json:"voiceUri"`
+	IsDefault      bool   `json:"isDefault"`
+	IsLocalService bool   `json:"isLocalService"`
 }
 
 type Screen struct {
@@ -64,8 +81,9 @@ func Generate(cfg Config) (map[string]interface{}, error) {
 	generateBattery(fp)
 	generateMediaDevices(fp)
 	generateFonts(fp, cfg)
-	generateGeolocation(fp, cfg)
+	generateGeolocation(fp)
 	generatePermissions(fp, cfg)
+	generateVoices(fp, cfg)
 
 	if err := generateWebGL(fp, cfg); err != nil {
 		return nil, err

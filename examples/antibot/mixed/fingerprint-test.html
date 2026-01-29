@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fingerprint Spoofing Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #1a1a1a; color: #0f0; }
+        .section { margin: 20px 0; padding: 15px; border: 1px solid #0f0; }
+        .pass { color: #0f0; }
+        .fail { color: #f00; }
+        h2 { color: #0ff; }
+        pre { background: #000; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Fingerprint Spoofing Verification</h1>
+
+    <div class="section">
+        <h2>1. OfflineAudioContext Test</h2>
+        <div id="audio-result">Testing...</div>
+        <pre id="audio-details"></pre>
+    </div>
+
+    <div class="section">
+        <h2>2. Speech Synthesis Voices</h2>
+        <div id="speech-result">Testing...</div>
+        <pre id="speech-details"></pre>
+    </div>
+
+    <div class="section">
+        <h2>3. Canvas Fingerprint</h2>
+        <div id="canvas-result">Testing...</div>
+        <pre id="canvas-details"></pre>
+    </div>
+
+    <div class="section">
+        <h2>4. Navigator Properties</h2>
+        <pre id="navigator-details"></pre>
+    </div>
+
+    <script>
+        // 1. Audio Fingerprint Test
+        async function testAudio() {
+            const result = document.getElementById('audio-result');
+            const details = document.getElementById('audio-details');
+
+            try {
+                const ctx = new OfflineAudioContext(1, 44100, 44100);
+                const oscillator = ctx.createOscillator();
+                oscillator.type = 'triangle';
+                oscillator.frequency.setValueAtTime(10000, ctx.currentTime);
+
+                const compressor = ctx.createDynamicsCompressor();
+                compressor.threshold.setValueAtTime(-50, ctx.currentTime);
+                compressor.knee.setValueAtTime(40, ctx.currentTime);
+                compressor.ratio.setValueAtTime(12, ctx.currentTime);
+                compressor.attack.setValueAtTime(0, ctx.currentTime);
+                compressor.release.setValueAtTime(0.25, ctx.currentTime);
+
+                oscillator.connect(compressor);
+                compressor.connect(ctx.destination);
+                oscillator.start(0);
+
+                const buffer = await ctx.startRendering();
+                const data = buffer.getChannelData(0);
+
+                let sum = 0;
+                for(let i = 4500; i < 5000; i++) {
+                    sum += Math.abs(data[i]);
+                }
+
+                // Sample some values to check for noise
+                const samples = [];
+                for(let i = 4500; i < 4510; i++) {
+                    samples.push(data[i].toFixed(10));
+                }
+
+                result.innerHTML = `Audio Hash: <strong>${sum.toFixed(10)}</strong>`;
+                details.textContent = `Sample values [4500-4510]:\n${samples.join('\n')}\n\nIf noise is enabled, running with different seeds should produce different hashes.`;
+            } catch(e) {
+                result.innerHTML = `<span class="fail">Error: ${e.message}</span>`;
+            }
+        }
+
+        // 2. Speech Synthesis Test
+        function testSpeech() {
+            const result = document.getElementById('speech-result');
+            const details = document.getElementById('speech-details');
+
+            function showVoices() {
+                const voices = speechSynthesis.getVoices();
+                if (voices.length === 0) {
+                    result.innerHTML = 'No voices available (may need page reload)';
+                    return;
+                }
+
+                result.innerHTML = `Found <strong>${voices.length}</strong> voices`;
+
+                let voiceList = '';
+                voices.forEach((v, i) => {
+                    voiceList += `${i+1}. ${v.name} (${v.lang}) - ${v.localService ? 'Local' : 'Remote'}\n`;
+                });
+                details.textContent = voiceList;
+            }
+
+            if (speechSynthesis.getVoices().length > 0) {
+                showVoices();
+            } else {
+                speechSynthesis.onvoiceschanged = showVoices;
+                setTimeout(showVoices, 1000);
+            }
+        }
+
+        // 3. Canvas Fingerprint Test
+        function testCanvas() {
+            const result = document.getElementById('canvas-result');
+            const details = document.getElementById('canvas-details');
+
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 200;
+                canvas.height = 50;
+                const ctx = canvas.getContext('2d');
+
+                ctx.textBaseline = 'top';
+                ctx.font = '14px Arial';
+                ctx.fillStyle = '#f60';
+                ctx.fillRect(125, 1, 62, 20);
+                ctx.fillStyle = '#069';
+                ctx.fillText('Fingerprint Test 🎨', 2, 15);
+                ctx.fillStyle = 'rgba(102, 204, 0, 0.7)';
+                ctx.fillText('Canvas Noise Check', 4, 17);
+
+                const dataUrl = canvas.toDataURL();
+                const hash = dataUrl.length + ':' + dataUrl.substring(dataUrl.length - 50);
+
+                result.innerHTML = `Canvas Hash: <strong>${hash}</strong>`;
+                details.textContent = `DataURL length: ${dataUrl.length}\nLast 50 chars: ${dataUrl.substring(dataUrl.length - 50)}\n\nIf canvas noise is enabled, different seeds should produce different hashes.`;
+            } catch(e) {
+                result.innerHTML = `<span class="fail">Error: ${e.message}</span>`;
+            }
+        }
+
+        // 4. Navigator Properties
+        function testNavigator() {
+            const details = document.getElementById('navigator-details');
+
+            const props = {
+                'userAgent': navigator.userAgent,
+                'platform': navigator.platform,
+                'language': navigator.language,
+                'languages': navigator.languages.join(', '),
+                'hardwareConcurrency': navigator.hardwareConcurrency,
+                'deviceMemory': navigator.deviceMemory,
+                'maxTouchPoints': navigator.maxTouchPoints,
+                'webdriver': navigator.webdriver,
+                'pdfViewerEnabled': navigator.pdfViewerEnabled,
+            };
+
+            let output = '';
+            for (const [key, value] of Object.entries(props)) {
+                output += `${key}: ${value}\n`;
+            }
+
+            details.textContent = output;
+        }
+
+        // Run all tests
+        testAudio();
+        testSpeech();
+        testCanvas();
+        testNavigator();
+    </script>
+</body>
+</html>
