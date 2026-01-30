@@ -239,6 +239,19 @@ func generateBattery(fp map[string]interface{}) {
 }
 
 func generateMediaDevices(fp map[string]interface{}) {
+	// Generate media devices in the format expected by CamoConfig::MMediaDevices()
+	// The C++ code expects a nested structure with device arrays
+	fp["mediaDevices"] = map[string]interface{}{
+		"audioinput": []map[string]string{
+			{"deviceId": "default", "label": "Default", "groupId": "default"},
+		},
+		"audiooutput": []map[string]string{
+			{"deviceId": "default", "label": "Default", "groupId": "default"},
+		},
+		"videoinput": []map[string]string{},
+	}
+
+	// Also keep the simple format for verification purposes
 	fp["mediaDevices:enabled"] = true
 	fp["mediaDevices:micros"] = 1
 	fp["mediaDevices:speakers"] = 1

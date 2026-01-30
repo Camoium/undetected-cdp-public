@@ -28,6 +28,33 @@ func (p *Page) enable() error {
 			return wrapError("enable_"+strings.ToLower(d), err)
 		}
 	}
+
+	// Apply timezone emulation via CDP if configured
+	if p.browser.timezone != "" {
+		if _, err := p.callSession("Emulation.setTimezoneOverride", map[string]interface{}{
+			"timezoneId": p.browser.timezone,
+		}); err != nil {
+			// Non-fatal: timezone might already be set by browser
+			_ = err
+		}
+	}
+
+	// Apply geolocation emulation via CDP if configured
+	if p.browser.geolocation != nil {
+		accuracy := p.browser.geolocation.Accuracy
+		if accuracy == 0 {
+			accuracy = 10 // Default accuracy in meters
+		}
+		if _, err := p.callSession("Emulation.setGeolocationOverride", map[string]interface{}{
+			"latitude":  p.browser.geolocation.Latitude,
+			"longitude": p.browser.geolocation.Longitude,
+			"accuracy":  accuracy,
+		}); err != nil {
+			// Non-fatal: geolocation might already be set by browser
+			_ = err
+		}
+	}
+
 	return nil
 }
 
