@@ -4,20 +4,32 @@
   "AudioContext:outputLatency": 0.02,
   "AudioContext:sampleRate": 48000,
   "audio:noise:enabled": true,
-  "audio:noise:seed": 728092946,
+  "audio:noise:seed": 801232772,
   "battery:charging": true,
-  "battery:chargingTime": 0,
+  "battery:chargingTime": 720,
   "battery:dischargingTime": null,
-  "battery:level": 0.85,
+  "battery:level": 0.98,
   "canvas:noise:enabled": true,
   "canvas:noise:offset": 0.0001,
-  "canvas:noise:seed": -789,
-  "connection.downlink": 10,
+  "canvas:noise:seed": 109,
+  "connection.downlink": 27,
   "connection.effectiveType": "4g",
-  "connection.rtt": 123,
+  "connection.rtt": 81,
   "connection.saveData": false,
-  "document.body.clientHeight": 969,
-  "document.body.clientWidth": 1903,
+  "document.body.clientHeight": 1041,
+  "document.body.clientLeft": 0,
+  "document.body.clientTop": 0,
+  "document.body.clientWidth": 1904,
+  "document.body.scrollHeight": 1041,
+  "document.body.scrollWidth": 1904,
+  "document.documentElement.clientHeight": 1041,
+  "document.documentElement.clientWidth": 1904,
+  "document.documentElement.offsetHeight": 1041,
+  "document.documentElement.offsetWidth": 1904,
+  "document.documentElement.scrollHeight": 1041,
+  "document.documentElement.scrollWidth": 1904,
+  "document.hidden": false,
+  "document.visibilityState": "visible",
   "fonts": [
     "Arial",
     "Arial Black",
@@ -127,7 +139,7 @@
     "ＭＳ ゴシック",
     "ＭＳ Ｐゴシック"
   ],
-  "fonts:noise:seed": 294320562,
+  "fonts:noise:seed": 797652212,
   "geolocation:accuracy": null,
   "geolocation:latitude": null,
   "geolocation:longitude": null,
@@ -155,16 +167,16 @@
   "mediaDevices": {
     "audioinput": [
       {
-        "deviceId": "default",
-        "groupId": "default",
-        "label": "Default"
+        "deviceId": "e64995672484334a5ace413c1bd2dd6378eea5414d53dd9cd241625d23332353",
+        "groupId": "15a0a19ac7bd3742e1c08b6b3e590b12c89a93db05b92ccdda7a1b3c0683ec37",
+        "label": "Microphone (Realtek High Definition Audio)"
       }
     ],
     "audiooutput": [
       {
-        "deviceId": "default",
-        "groupId": "default",
-        "label": "Default"
+        "deviceId": "54d8bc402c96ce134be8a6a459d3546109c4e267792a808a3aa9d8747c8448d0",
+        "groupId": "15a0a19ac7bd3742e1c08b6b3e590b12c89a93db05b92ccdda7a1b3c0683ec37",
+        "label": "Speakers (Realtek High Definition Audio)"
       }
     ],
     "videoinput": []
@@ -269,6 +281,29 @@
   "screen.pixelDepth": 24,
   "screen.width": 1920,
   "timezone": "America/New_York",
+  "voices": [
+    {
+      "isDefault": true,
+      "isLocalService": true,
+      "lang": "en-US",
+      "name": "Microsoft David - English (United States)",
+      "voiceUri": "Microsoft David - English (United States)"
+    },
+    {
+      "isDefault": false,
+      "isLocalService": true,
+      "lang": "en-US",
+      "name": "Microsoft Zira - English (United States)",
+      "voiceUri": "Microsoft Zira - English (United States)"
+    },
+    {
+      "isDefault": false,
+      "isLocalService": true,
+      "lang": "en-US",
+      "name": "Microsoft Mark - English (United States)",
+      "voiceUri": "Microsoft Mark - English (United States)"
+    }
+  ],
   "webGl2:contextAttributes": {
     "alpha": true,
     "antialias": true,
@@ -417,11 +452,11 @@
     "35374": 24,
     "35375": 24,
     "35376": 65536,
-    "35377": 212992,
+    "35377": 212988,
     "35379": 200704,
     "35380": 256,
     "35657": 4096,
-    "35658": 16384,
+    "35658": 16380,
     "35659": 120,
     "35660": 16,
     "35661": 32,
@@ -443,7 +478,7 @@
     "36183": 8,
     "36203": 4294967294,
     "36345": null,
-    "36347": 4096,
+    "36347": 4095,
     "36348": 30,
     "36349": 1024,
     "36387": false,
@@ -457,12 +492,12 @@
     "37441": false,
     "37443": 37444,
     "37444": null,
-    "37445": "Google Inc. (AMD)",
-    "37446": "ANGLE (AMD, Radeon HD 3200 Graphics Direct3D11 vs_5_0 ps_5_0), or similar",
+    "37445": "Google Inc. (NVIDIA)",
+    "37446": "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
     "37447": 1000000000,
     "38449": null,
     "7936": "Mozilla",
-    "7937": "ANGLE (AMD, Radeon HD 3200 Graphics Direct3D11 vs_5_0 ps_5_0), or similar",
+    "7937": "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
     "7938": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
   },
   "webGl2:shaderPrecisionFormats": {
@@ -718,7 +753,7 @@
     "36183": null,
     "36203": null,
     "36345": null,
-    "36347": 4096,
+    "36347": 4095,
     "36348": 30,
     "36349": 1024,
     "36387": null,
@@ -732,15 +767,15 @@
     "37441": false,
     "37443": 37444,
     "37444": null,
-    "37445": "Google Inc. (AMD)",
-    "37446": "ANGLE (AMD, Radeon HD 3200 Graphics Direct3D11 vs_5_0 ps_5_0), or similar",
+    "37445": "Google Inc. (NVIDIA)",
+    "37446": "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
     "37447": null,
     "38449": null,
     "7936": "Mozilla",
-    "7937": "ANGLE (AMD, Radeon HD 3200 Graphics Direct3D11 vs_5_0 ps_5_0), or similar",
+    "7937": "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
     "7938": "WebGL 1.0 (OpenGL ES 2.0 Chromium)"
   },
-  "webGl:renderer": "ANGLE (AMD, Radeon HD 3200 Graphics Direct3D11 vs_5_0 ps_5_0), or similar",
+  "webGl:renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
   "webGl:shaderPrecisionFormats": {
     "35632,36336": {
       "precision": 23,
@@ -832,17 +867,26 @@
     "WEBGL_lose_context",
     "WEBGL_provoking_vertex"
   ],
-  "webGl:vendor": "Google Inc. (AMD)",
+  "webGl:vendor": "Google Inc. (NVIDIA)",
   "window.devicePixelRatio": 1,
-  "window.history.length": 8,
-  "window.innerHeight": 969,
-  "window.innerWidth": 1903,
+  "window.history.length": 2,
+  "window.innerHeight": 1041,
+  "window.innerWidth": 1904,
   "window.outerHeight": 1080,
   "window.outerWidth": 1920,
+  "window.pageXOffset": 0,
+  "window.pageYOffset": 0,
   "window.screenLeft": 0,
   "window.screenTop": 0,
   "window.screenX": 0,
   "window.screenY": 0,
   "window.scrollX": 0,
-  "window.scrollY": 0
+  "window.scrollY": 0,
+  "window.visualViewport.height": 1041,
+  "window.visualViewport.offsetLeft": 0,
+  "window.visualViewport.offsetTop": 0,
+  "window.visualViewport.pageLeft": 0,
+  "window.visualViewport.pageTop": 0,
+  "window.visualViewport.scale": 1,
+  "window.visualViewport.width": 1904
 }

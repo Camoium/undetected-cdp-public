@@ -103,7 +103,24 @@ func generateUserAgentData(fp map[string]interface{}, cfg Config) {
 
 func generateScreen(fp map[string]interface{}, cfg Config) {
 	w, h := cfg.Screen.Width, cfg.Screen.Height
-	innerW, innerH := w-17, h-111
+
+	// OS-specific window chrome dimensions
+	// Windows: ~8px border width on each side (16 total) + scrollbar, ~39px titlebar+tabs
+	// macOS: ~0px border, ~28px titlebar
+	// Linux: varies by WM, typically ~6px border, ~37px titlebar
+	var borderW, chromeH int
+	switch cfg.OS {
+	case "windows":
+		borderW = 16 // 8px each side for Windows 10/11 border + scrollbar
+		chromeH = 39 // titlebar + tabs
+	case "macos":
+		borderW = 15 // scrollbar only, no visible border
+		chromeH = 28 // titlebar
+	default: // linux
+		borderW = 15
+		chromeH = 37
+	}
+	innerW, innerH := w-borderW, h-chromeH
 
 	fp["screen.width"] = w
 	fp["screen.height"] = h
@@ -125,10 +142,39 @@ func generateScreen(fp map[string]interface{}, cfg Config) {
 	fp["window.devicePixelRatio"] = 1
 	fp["window.scrollX"] = 0
 	fp["window.scrollY"] = 0
+	// Aliases for scrollX/scrollY (IE/Edge compatibility)
+	fp["window.pageXOffset"] = 0
+	fp["window.pageYOffset"] = 0
 	fp["window.history.length"] = randInt(1, 10)
 
+	// Document body properties
+	fp["document.body.clientLeft"] = 0
+	fp["document.body.clientTop"] = 0
 	fp["document.body.clientWidth"] = innerW
 	fp["document.body.clientHeight"] = innerH
+	fp["document.body.scrollWidth"] = innerW
+	fp["document.body.scrollHeight"] = innerH
+
+	// Document element properties
+	fp["document.documentElement.clientWidth"] = innerW
+	fp["document.documentElement.clientHeight"] = innerH
+	fp["document.documentElement.offsetWidth"] = innerW
+	fp["document.documentElement.offsetHeight"] = innerH
+	fp["document.documentElement.scrollWidth"] = innerW
+	fp["document.documentElement.scrollHeight"] = innerH
+
+	// Visual Viewport (should match innerWidth/innerHeight)
+	fp["window.visualViewport.width"] = innerW
+	fp["window.visualViewport.height"] = innerH
+	fp["window.visualViewport.offsetLeft"] = 0
+	fp["window.visualViewport.offsetTop"] = 0
+	fp["window.visualViewport.pageLeft"] = 0
+	fp["window.visualViewport.pageTop"] = 0
+	fp["window.visualViewport.scale"] = 1
+
+	// Document visibility (for headless detection bypass)
+	fp["document.visibilityState"] = "visible"
+	fp["document.hidden"] = false
 }
 
 func generateHeaders(fp map[string]interface{}, cfg Config) {
@@ -226,27 +272,63 @@ func generateAudio(fp map[string]interface{}, cfg Config) {
 
 func generateConnection(fp map[string]interface{}) {
 	fp["connection.effectiveType"] = "4g"
-	fp["connection.downlink"] = 10
-	fp["connection.rtt"] = randInt(50, 150)
+	// 4G typically has 25-100 Mbps downlink, use realistic values
+	fp["connection.downlink"] = float64(randInt(25, 75))
+	fp["connection.rtt"] = randInt(30, 100)
 	fp["connection.saveData"] = false
 }
 
 func generateBattery(fp map[string]interface{}) {
-	fp["battery:charging"] = true
-	fp["battery:chargingTime"] = 0
-	fp["battery:dischargingTime"] = nil
-	fp["battery:level"] = 0.85
+	// Generate realistic battery values
+	// Level varies between 0.70 and 1.0 (70-100%)
+	level := 0.70 + float64(randInt(0, 30))/100.0
+
+	if level >= 1.0 {
+		// Fully charged
+		fp["battery:charging"] = true
+		fp["battery:chargingTime"] = 0
+		fp["battery:dischargingTime"] = nil
+		fp["battery:level"] = 1.0
+	} else {
+		// Charging with time remaining
+		fp["battery:charging"] = true
+		// Estimate charging time: ~3600 seconds per 10% when charging
+		remainingPercent := (1.0 - level) * 100
+		chargingTime := int(remainingPercent * 360) // seconds to full
+		fp["battery:chargingTime"] = chargingTime
+		fp["battery:dischargingTime"] = nil
+		fp["battery:level"] = level
+	}
 }
 
-func generateMediaDevices(fp map[string]interface{}) {
+func generateMediaDevices(fp map[string]interface{}, cfg Config) {
+	// Generate realistic device IDs (random hex strings)
+	audioInputId := generateDeviceId()
+	audioOutputId := generateDeviceId()
+	groupId := generateDeviceId()
+
+	// OS-specific audio device labels
+	var audioInputLabel, audioOutputLabel string
+	switch cfg.OS {
+	case "windows":
+		audioInputLabel = "Microphone (Realtek High Definition Audio)"
+		audioOutputLabel = "Speakers (Realtek High Definition Audio)"
+	case "macos":
+		audioInputLabel = "MacBook Pro Microphone"
+		audioOutputLabel = "MacBook Pro Speakers"
+	default: // linux
+		audioInputLabel = "Built-in Audio Analog Stereo"
+		audioOutputLabel = "Built-in Audio Analog Stereo"
+	}
+
 	// Generate media devices in the format expected by CamoConfig::MMediaDevices()
 	// The C++ code expects a nested structure with device arrays
 	fp["mediaDevices"] = map[string]interface{}{
 		"audioinput": []map[string]string{
-			{"deviceId": "default", "label": "Default", "groupId": "default"},
+			{"deviceId": audioInputId, "label": audioInputLabel, "groupId": groupId},
 		},
 		"audiooutput": []map[string]string{
-			{"deviceId": "default", "label": "Default", "groupId": "default"},
+			{"deviceId": audioOutputId, "label": audioOutputLabel, "groupId": groupId},
 		},
 		"videoinput": []map[string]string{},
 	}
@@ -256,6 +338,16 @@ func generateMediaDevices(fp map[string]interface{}) {
 	fp["mediaDevices:micros"] = 1
 	fp["mediaDevices:speakers"] = 1
 	fp["mediaDevices:webcams"] = 0
+}
+
+// generateDeviceId creates a random device ID similar to real browser device IDs
+func generateDeviceId() string {
+	const chars = "0123456789abcdef"
+	result := make([]byte, 64)
+	for i := range result {
+		result[i] = chars[randInt(0, 15)]
+	}
+	return string(result)
 }
 
 func generateTimezoneLocale(fp map[string]interface{}, cfg Config) {
@@ -303,12 +395,22 @@ func generatePermissions(fp map[string]interface{}, cfg Config) {
 }
 
 func generateVoices(fp map[string]interface{}, cfg Config) {
-	if len(cfg.Voices) == 0 {
+	var voicesToUse []Voice
+
+	if len(cfg.Voices) > 0 {
+		voicesToUse = cfg.Voices
+	} else {
+		// Generate default OS-specific voices
+		voicesToUse = getDefaultVoicesForOS(cfg.OS)
+	}
+
+	if len(voicesToUse) == 0 {
 		return
 	}
+
 	// Convert to the format expected by CamoConfig::MVoices()
-	voices := make([]map[string]interface{}, len(cfg.Voices))
-	for i, v := range cfg.Voices {
+	voices := make([]map[string]interface{}, len(voicesToUse))
+	for i, v := range voicesToUse {
 		voices[i] = map[string]interface{}{
 			"lang":           v.Lang,
 			"name":           v.Name,
@@ -318,4 +420,27 @@ func generateVoices(fp map[string]interface{}, cfg Config) {
 		}
 	}
 	fp["voices"] = voices
+}
+
+// getDefaultVoicesForOS returns default speech synthesis voices for the target OS
+func getDefaultVoicesForOS(os string) []Voice {
+	switch os {
+	case "windows":
+		return []Voice{
+			{Lang: "en-US", Name: "Microsoft David - English (United States)", VoiceURI: "Microsoft David - English (United States)", IsDefault: true, IsLocalService: true},
+			{Lang: "en-US", Name: "Microsoft Zira - English (United States)", VoiceURI: "Microsoft Zira - English (United States)", IsDefault: false, IsLocalService: true},
+			{Lang: "en-US", Name: "Microsoft Mark - English (United States)", VoiceURI: "Microsoft Mark - English (United States)", IsDefault: false, IsLocalService: true},
+		}
+	case "macos":
+		return []Voice{
+			{Lang: "en-US", Name: "Samantha", VoiceURI: "Samantha", IsDefault: true, IsLocalService: true},
+			{Lang: "en-US", Name: "Alex", VoiceURI: "Alex", IsDefault: false, IsLocalService: true},
+			{Lang: "en-GB", Name: "Daniel", VoiceURI: "Daniel", IsDefault: false, IsLocalService: true},
+		}
+	default: // linux
+		return []Voice{
+			{Lang: "en-US", Name: "English (America)", VoiceURI: "English (America)", IsDefault: true, IsLocalService: true},
+			{Lang: "en-GB", Name: "English (Great Britain)", VoiceURI: "English (Great Britain)", IsDefault: false, IsLocalService: true},
+		}
+	}
 }

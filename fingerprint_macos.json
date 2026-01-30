@@ -3,19 +3,33 @@
   "AudioContext:maxChannelCount": 6,
   "AudioContext:outputLatency": 0.013333333333333334,
   "AudioContext:sampleRate": 48000,
+  "audio:noise:enabled": true,
+  "audio:noise:seed": 549050135,
   "battery:charging": true,
-  "battery:chargingTime": 0,
+  "battery:chargingTime": 9360,
   "battery:dischargingTime": null,
-  "battery:level": 0.85,
+  "battery:level": 0.74,
   "canvas:noise:enabled": true,
   "canvas:noise:offset": 0.0001,
-  "canvas:noise:seed": 23433,
-  "connection.downlink": 10,
+  "canvas:noise:seed": 41,
+  "connection.downlink": 36,
   "connection.effectiveType": "4g",
-  "connection.rtt": 147,
+  "connection.rtt": 95,
   "connection.saveData": false,
-  "document.body.clientHeight": 1009,
-  "document.body.clientWidth": 1775,
+  "document.body.clientHeight": 1052,
+  "document.body.clientLeft": 0,
+  "document.body.clientTop": 0,
+  "document.body.clientWidth": 1905,
+  "document.body.scrollHeight": 1052,
+  "document.body.scrollWidth": 1905,
+  "document.documentElement.clientHeight": 1052,
+  "document.documentElement.clientWidth": 1905,
+  "document.documentElement.offsetHeight": 1052,
+  "document.documentElement.offsetWidth": 1905,
+  "document.documentElement.scrollHeight": 1052,
+  "document.documentElement.scrollWidth": 1905,
+  "document.hidden": false,
+  "document.visibilityState": "visible",
   "fonts": [
     ".Al Bayan PUA",
     ".Al Nile PUA",
@@ -591,7 +605,7 @@
     "黒体-繁",
     "시스템 서체"
   ],
-  "fonts:noise:seed": 12341147,
+  "fonts:noise:seed": 463333171,
   "geolocation:accuracy": null,
   "geolocation:latitude": null,
   "geolocation:longitude": null,
@@ -616,6 +630,23 @@
   "headers.User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
   "locale:language": "en-US",
   "locale:region": "US",
+  "mediaDevices": {
+    "audioinput": [
+      {
+        "deviceId": "eb3dab306029d7582d0ca742a9942ad4749bebde20868ba83c0435bc959cc278",
+        "groupId": "6de8d2bb713a2ec4051d21ebe396ca31292730d8a7996497c1647ab87ccbed34",
+        "label": "MacBook Pro Microphone"
+      }
+    ],
+    "audiooutput": [
+      {
+        "deviceId": "85746d2b577191a512362c1cab1d4d7cc5b4b52138a2b6a4d655d72b402a3bb6",
+        "groupId": "6de8d2bb713a2ec4051d21ebe396ca31292730d8a7996497c1647ab87ccbed34",
+        "label": "MacBook Pro Speakers"
+      }
+    ],
+    "videoinput": []
+  },
   "mediaDevices:enabled": true,
   "mediaDevices:micros": 1,
   "mediaDevices:speakers": 1,
@@ -707,15 +738,38 @@
   "navigator.vendor": "Google Inc.",
   "navigator.vendorSub": "",
   "navigator.webdriver": false,
-  "screen.availHeight": 1120,
+  "screen.availHeight": 1080,
   "screen.availLeft": 0,
   "screen.availTop": 0,
-  "screen.availWidth": 1792,
+  "screen.availWidth": 1920,
   "screen.colorDepth": 24,
-  "screen.height": 1120,
+  "screen.height": 1080,
   "screen.pixelDepth": 24,
-  "screen.width": 1792,
+  "screen.width": 1920,
   "timezone": "America/New_York",
+  "voices": [
+    {
+      "isDefault": true,
+      "isLocalService": true,
+      "lang": "en-US",
+      "name": "Samantha",
+      "voiceUri": "Samantha"
+    },
+    {
+      "isDefault": false,
+      "isLocalService": true,
+      "lang": "en-US",
+      "name": "Alex",
+      "voiceUri": "Alex"
+    },
+    {
+      "isDefault": false,
+      "isLocalService": true,
+      "lang": "en-GB",
+      "name": "Daniel",
+      "voiceUri": "Daniel"
+    }
+  ],
   "webGl2:contextAttributes": {
     "alpha": true,
     "antialias": true,
@@ -1280,15 +1334,24 @@
   ],
   "webGl:vendor": "Apple",
   "window.devicePixelRatio": 1,
-  "window.history.length": 4,
-  "window.innerHeight": 1009,
-  "window.innerWidth": 1775,
-  "window.outerHeight": 1120,
-  "window.outerWidth": 1792,
+  "window.history.length": 3,
+  "window.innerHeight": 1052,
+  "window.innerWidth": 1905,
+  "window.outerHeight": 1080,
+  "window.outerWidth": 1920,
+  "window.pageXOffset": 0,
+  "window.pageYOffset": 0,
   "window.screenLeft": 0,
   "window.screenTop": 0,
   "window.screenX": 0,
   "window.screenY": 0,
   "window.scrollX": 0,
-  "window.scrollY": 0
+  "window.scrollY": 0,
+  "window.visualViewport.height": 1052,
+  "window.visualViewport.offsetLeft": 0,
+  "window.visualViewport.offsetTop": 0,
+  "window.visualViewport.pageLeft": 0,
+  "window.visualViewport.pageTop": 0,
+  "window.visualViewport.scale": 1,
+  "window.visualViewport.width": 1905
 }

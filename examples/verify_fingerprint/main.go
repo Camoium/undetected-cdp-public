@@ -15,8 +15,10 @@ func main() {
 	fmt.Println("====================================")
 
 	// Determine OS for fingerprint config
-	targetOS := "windows" // Change to "windows" or "macos" as needed
-
+	targetOS := "macos" // Change to "linux","windows" or "macos" as needed
+	targetUrl := ""
+	targetUrl = "file:///home/uzzalh/Workplace/github/uzzalhcse/undetected-cdp/verify_fingerprint.html"
+	targetUrl = "https://demo.fingerprint.com/playground"
 	// Launch browser with fingerprint
 	browser, err := cdp.Launch(
 		cdp.WithHeadless(false),
@@ -45,7 +47,7 @@ func main() {
 	}
 
 	// Navigate to a blank page (fingerprints are applied regardless of page)
-	if err := page.Navigate("file:///home/uzzalh/Workplace/github/uzzalhcse/undetected-cdp/verify_fingerprint.html"); err != nil {
+	if err := page.Navigate(targetUrl); err != nil {
 		log.Fatal(err)
 	}
 

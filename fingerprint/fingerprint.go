@@ -79,7 +79,7 @@ func Generate(cfg Config) (map[string]interface{}, error) {
 	generateAudio(fp, cfg)
 	generateConnection(fp)
 	generateBattery(fp)
-	generateMediaDevices(fp)
+	generateMediaDevices(fp, cfg)
 	generateFonts(fp, cfg)
 	generateGeolocation(fp)
 	generatePermissions(fp, cfg)
