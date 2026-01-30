@@ -4,17 +4,17 @@
   "AudioContext:outputLatency": 0.02,
   "AudioContext:sampleRate": 48000,
   "audio:noise:enabled": true,
-  "audio:noise:seed": 801232772,
+  "audio:noise:seed": 1046761657,
   "battery:charging": true,
-  "battery:chargingTime": 720,
+  "battery:chargingTime": 1440,
   "battery:dischargingTime": null,
-  "battery:level": 0.98,
+  "battery:level": 0.96,
   "canvas:noise:enabled": true,
   "canvas:noise:offset": 0.0001,
-  "canvas:noise:seed": 109,
-  "connection.downlink": 27,
+  "canvas:noise:seed": 212,
+  "connection.downlink": 70,
   "connection.effectiveType": "4g",
-  "connection.rtt": 81,
+  "connection.rtt": 37,
   "connection.saveData": false,
   "document.body.clientHeight": 1041,
   "document.body.clientLeft": 0,
@@ -139,7 +139,7 @@
     "ＭＳ ゴシック",
     "ＭＳ Ｐゴシック"
   ],
-  "fonts:noise:seed": 797652212,
+  "fonts:noise:seed": 65928248,
   "geolocation:accuracy": null,
   "geolocation:latitude": null,
   "geolocation:longitude": null,
@@ -167,15 +167,15 @@
   "mediaDevices": {
     "audioinput": [
       {
-        "deviceId": "e64995672484334a5ace413c1bd2dd6378eea5414d53dd9cd241625d23332353",
-        "groupId": "15a0a19ac7bd3742e1c08b6b3e590b12c89a93db05b92ccdda7a1b3c0683ec37",
+        "deviceId": "eceaed4475899e660d1cb66d85ad6615104c85218aeaa6ce18d08c0c051ba753",
+        "groupId": "1ca816537741758b92d6cca6aae5447a661318277c716cded0338e85ae44087a",
         "label": "Microphone (Realtek High Definition Audio)"
       }
     ],
     "audiooutput": [
       {
-        "deviceId": "54d8bc402c96ce134be8a6a459d3546109c4e267792a808a3aa9d8747c8448d0",
-        "groupId": "15a0a19ac7bd3742e1c08b6b3e590b12c89a93db05b92ccdda7a1b3c0683ec37",
+        "deviceId": "928a7edc3cad806553b3d854558d08ec523ee555590d251c6029a43e621ce2e4",
+        "groupId": "1ca816537741758b92d6cca6aae5447a661318277c716cded0338e85ae44087a",
         "label": "Speakers (Realtek High Definition Audio)"
       }
     ],
@@ -869,7 +869,7 @@
   ],
   "webGl:vendor": "Google Inc. (NVIDIA)",
   "window.devicePixelRatio": 1,
-  "window.history.length": 2,
+  "window.history.length": 9,
   "window.innerHeight": 1041,
   "window.innerWidth": 1904,
   "window.outerHeight": 1080,

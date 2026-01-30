@@ -444,3 +444,51 @@ func getDefaultVoicesForOS(os string) []Voice {
 		}
 	}
 }
+
+// generateRectsNoise enables noise for getClientRects and getBoundingClientRect APIs
+// This prevents fingerprinting via rect dimension analysis
+func generateRectsNoise(fp map[string]interface{}, cfg Config) {
+	fp["rects:noise:enabled"] = cfg.RectsNoise
+	if cfg.RectsNoise {
+		// Use RectsNoiseSeed if provided, otherwise fall back to CanvasNoiseSeed, then random
+		if cfg.RectsNoiseSeed != 0 {
+			fp["rects:noise:seed"] = cfg.RectsNoiseSeed
+		} else if cfg.CanvasNoiseSeed != 0 {
+			fp["rects:noise:seed"] = cfg.CanvasNoiseSeed
+		} else {
+			fp["rects:noise:seed"] = randInt(0, 1073741823)
+		}
+	}
+}
+
+// generateWebRTC configures WebRTC IP spoofing
+// This prevents local IP address leakage via ICE candidates
+func generateWebRTC(fp map[string]interface{}, cfg Config) {
+	if cfg.WebRTCLocalIP != "" {
+		fp["webrtc:localIp"] = cfg.WebRTCLocalIP
+	}
+}
+
+// generateTextMetrics enables text metrics noise
+// This adds deterministic noise to canvas measureText() results
+func generateTextMetrics(fp map[string]interface{}, cfg Config) {
+	// Text metrics noise uses the same settings as canvas noise
+	// It's automatically enabled when canvas noise is enabled
+	// No additional configuration needed as it reads canvas:noise:enabled and canvas:noise:seed
+	if cfg.TextMetrics && cfg.CanvasNoise {
+		// Text metrics already uses canvas noise settings, just ensure it's configured
+		// The C++ patch reads canvas:noise:enabled and canvas:noise:seed
+	}
+}
+
+// generatePerformanceAPI enables performance API timing offset
+// This adds small deterministic offsets to performance.now() and timeOrigin
+func generatePerformanceAPI(fp map[string]interface{}, cfg Config) {
+	// Performance API spoofing uses the same seed as canvas noise
+	// The C++ patch reads canvas:noise:seed and applies timing offsets
+	// No additional configuration needed
+	if cfg.PerformanceAPI && cfg.CanvasNoise {
+		// Performance API already uses canvas noise seed
+		// The C++ patch automatically applies offsets when canvas:noise:seed is set
+	}
+}

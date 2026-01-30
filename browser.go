@@ -62,6 +62,13 @@ type FingerprintConfig struct {
 	Permissions         map[string]string // Permission states, e.g. {"notifications": "granted"}
 	Geolocation         *GeoConfig        // Geolocation coordinates for spoofing
 	Voices              []VoiceConfig     // Speech synthesis voices to spoof
+
+	// New fingerprint protection features
+	RectsNoise     bool   // Enable getClientRects/getBoundingClientRect noise
+	RectsNoiseSeed int    // Seed for rects noise (0 = use CanvasNoiseSeed or random)
+	WebRTCLocalIP  string // Spoofed local IP for WebRTC ICE candidates (e.g. "192.168.1.100")
+	TextMetrics    bool   // Enable text metrics noise (uses canvas seed)
+	PerformanceAPI bool   // Enable performance API timing offset (uses canvas seed)
 }
 
 // GeoConfig holds geolocation spoofing coordinates
@@ -164,6 +171,12 @@ func Launch(opts ...Option) (*Browser, error) {
 			AudioSampleRate:     cfg.Fingerprint.AudioSampleRate,
 			FontNoiseSeed:       cfg.Fingerprint.FontNoiseSeed,
 			Permissions:         cfg.Fingerprint.Permissions,
+			// New fingerprint protection features
+			RectsNoise:     cfg.Fingerprint.RectsNoise,
+			RectsNoiseSeed: cfg.Fingerprint.RectsNoiseSeed,
+			WebRTCLocalIP:  cfg.Fingerprint.WebRTCLocalIP,
+			TextMetrics:    cfg.Fingerprint.TextMetrics,
+			PerformanceAPI: cfg.Fingerprint.PerformanceAPI,
 		}
 		// Map geolocation if provided
 		if cfg.Fingerprint.Geolocation != nil {

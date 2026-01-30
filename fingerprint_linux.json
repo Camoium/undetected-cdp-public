@@ -4,17 +4,17 @@
   "AudioContext:outputLatency": 0.010666666666666666,
   "AudioContext:sampleRate": 48000,
   "audio:noise:enabled": true,
-  "audio:noise:seed": 499556600,
+  "audio:noise:seed": 688172194,
   "battery:charging": true,
-  "battery:chargingTime": 5760,
+  "battery:chargingTime": 6480,
   "battery:dischargingTime": null,
-  "battery:level": 0.84,
+  "battery:level": 0.82,
   "canvas:noise:enabled": true,
   "canvas:noise:offset": 0.0001,
-  "canvas:noise:seed": 747,
-  "connection.downlink": 56,
+  "canvas:noise:seed": 399,
+  "connection.downlink": 61,
   "connection.effectiveType": "4g",
-  "connection.rtt": 67,
+  "connection.rtt": 65,
   "connection.saveData": false,
   "document.body.clientHeight": 1043,
   "document.body.clientLeft": 0,
@@ -166,7 +166,7 @@
     "Tinos",
     "Twemoji Mozilla"
   ],
-  "fonts:noise:seed": 260021233,
+  "fonts:noise:seed": 765492625,
   "geolocation:accuracy": null,
   "geolocation:latitude": null,
   "geolocation:longitude": null,
@@ -194,15 +194,15 @@
   "mediaDevices": {
     "audioinput": [
       {
-        "deviceId": "31b0d0c816caa9b60c8ad5a04347d94b7d55411e08c69aa844525e1a6646e3c9",
-        "groupId": "642e5069812b600299a6031917615c42eb076a82e184ec29c2ec3d42c2c1ca41",
+        "deviceId": "69988dceeaaea8712143019e30568003907c7187acb52e62947caa90479265ba",
+        "groupId": "607542124063d978d20c6cb5d0d413190b99e91917d895ce6b597a901aa27baa",
         "label": "Built-in Audio Analog Stereo"
       }
     ],
     "audiooutput": [
       {
-        "deviceId": "83c5067473982a9ca27ee8b4d2480341c9aa20c85c8107b9a3ad08ca9b78882e",
-        "groupId": "642e5069812b600299a6031917615c42eb076a82e184ec29c2ec3d42c2c1ca41",
+        "deviceId": "74ea802d6c0595018e5e42a1a4e0ba97045777c605475a737aaee186b89b3546",
+        "groupId": "607542124063d978d20c6cb5d0d413190b99e91917d895ce6b597a901aa27baa",
         "label": "Built-in Audio Analog Stereo"
       }
     ],
@@ -892,7 +892,7 @@
   ],
   "webGl:vendor": "Intel",
   "window.devicePixelRatio": 1,
-  "window.history.length": 4,
+  "window.history.length": 8,
   "window.innerHeight": 1043,
   "window.innerWidth": 1905,
   "window.outerHeight": 1080,
