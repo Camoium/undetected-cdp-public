@@ -54,10 +54,7 @@ type FingerprintConfig struct {
 	WebGLVendor         string
 	WebGLRenderer       string
 	CanvasNoise         bool              // Enable canvas fingerprint noise
-	AudioNoise          bool              // Enable audio fingerprint noise
 	CanvasNoiseSeed     int               // Seed for canvas noise (0 = random)
-	AudioNoiseSeed      int               // Seed for audio noise (0 = use CanvasNoiseSeed or random)
-	AudioSampleRate     int               // Audio sample rate (0 = default 48000)
 	FontNoiseSeed       int               // Seed for font noise (0 = random)
 	Permissions         map[string]string // Permission states, e.g. {"notifications": "granted"}
 	Geolocation         *GeoConfig        // Geolocation coordinates for spoofing
@@ -67,6 +64,8 @@ type FingerprintConfig struct {
 	RectsNoise     bool   // Enable getClientRects/getBoundingClientRect noise
 	RectsNoiseSeed int    // Seed for rects noise (0 = use CanvasNoiseSeed or random)
 	WebRTCLocalIP  string // Spoofed local IP for WebRTC ICE candidates (e.g. "192.168.1.100")
+	WebRTCPublicIP string // Spoofed public IP for WebRTC STUN candidates (e.g. "1.2.3.4")
+	DisableWebRTC  bool   // Completely disable WebRTC to prevent IP leaks
 	TextMetrics    bool   // Enable text metrics noise (uses canvas seed)
 	PerformanceAPI bool   // Enable performance API timing offset (uses canvas seed)
 }
@@ -165,16 +164,15 @@ func Launch(opts ...Option) (*Browser, error) {
 			WebGLVendor:         cfg.Fingerprint.WebGLVendor,
 			WebGLRenderer:       cfg.Fingerprint.WebGLRenderer,
 			CanvasNoise:         cfg.Fingerprint.CanvasNoise,
-			AudioNoise:          cfg.Fingerprint.AudioNoise,
 			CanvasNoiseSeed:     cfg.Fingerprint.CanvasNoiseSeed,
-			AudioNoiseSeed:      cfg.Fingerprint.AudioNoiseSeed,
-			AudioSampleRate:     cfg.Fingerprint.AudioSampleRate,
 			FontNoiseSeed:       cfg.Fingerprint.FontNoiseSeed,
 			Permissions:         cfg.Fingerprint.Permissions,
 			// New fingerprint protection features
 			RectsNoise:     cfg.Fingerprint.RectsNoise,
 			RectsNoiseSeed: cfg.Fingerprint.RectsNoiseSeed,
 			WebRTCLocalIP:  cfg.Fingerprint.WebRTCLocalIP,
+			WebRTCPublicIP: cfg.Fingerprint.WebRTCPublicIP,
+			DisableWebRTC:  cfg.Fingerprint.DisableWebRTC,
 			TextMetrics:    cfg.Fingerprint.TextMetrics,
 			PerformanceAPI: cfg.Fingerprint.PerformanceAPI,
 		}
@@ -233,6 +231,19 @@ func Launch(opts ...Option) (*Browser, error) {
 		targetOS = cfg.Fingerprint.OS
 	}
 
+	// Determine WebRTC IP handling policy
+	// Priority: DisableWebRTC > WebRTCLocalIP spoofing > default (no policy override)
+	var webrtcIPPolicy string
+	if cfg.Fingerprint != nil {
+		if cfg.Fingerprint.DisableWebRTC {
+			// Disable WebRTC completely - prevents IP leaks via ICE candidates
+			webrtcIPPolicy = "disable_non_proxied_udp"
+		} else if cfg.Fingerprint.WebRTCLocalIP != "" {
+			// Enable WebRTC with IP spoofing
+			webrtcIPPolicy = "default_public_and_private_interfaces"
+		}
+	}
+
 	chrome, err := launcher.Launch(ctx, launcher.Options{
 		Headless:           cfg.Headless,
 		UserDataDir:        cfg.UserDataDir,
@@ -241,6 +252,7 @@ func Launch(opts ...Option) (*Browser, error) {
 		Proxy:              proxy,
 		FingerprintEnvVars: fpEnvVars,
 		TargetOS:           targetOS,
+		WebRTCIPPolicy:     webrtcIPPolicy,
 	})
 	if err != nil {
 		cancel()

@@ -1,20 +1,16 @@
 {
-  "AudioContext:baseLatency": 0.01,
-  "AudioContext:maxChannelCount": 6,
+  "AudioContext:maxChannelCount": 2,
   "AudioContext:outputLatency": 0.02,
-  "AudioContext:sampleRate": 48000,
-  "audio:noise:enabled": true,
-  "audio:noise:seed": 1046761657,
   "battery:charging": true,
-  "battery:chargingTime": 1440,
+  "battery:chargingTime": 4320,
   "battery:dischargingTime": null,
-  "battery:level": 0.96,
+  "battery:level": 0.8799999999999999,
   "canvas:noise:enabled": true,
   "canvas:noise:offset": 0.0001,
-  "canvas:noise:seed": 212,
-  "connection.downlink": 70,
+  "canvas:noise:seed": 689,
+  "connection.downlink": 48,
   "connection.effectiveType": "4g",
-  "connection.rtt": 37,
+  "connection.rtt": 55,
   "connection.saveData": false,
   "document.body.clientHeight": 1041,
   "document.body.clientLeft": 0,
@@ -139,7 +135,7 @@
     "ＭＳ ゴシック",
     "ＭＳ Ｐゴシック"
   ],
-  "fonts:noise:seed": 65928248,
+  "fonts:noise:seed": 625845301,
   "geolocation:accuracy": null,
   "geolocation:latitude": null,
   "geolocation:longitude": null,
@@ -167,15 +163,15 @@
   "mediaDevices": {
     "audioinput": [
       {
-        "deviceId": "eceaed4475899e660d1cb66d85ad6615104c85218aeaa6ce18d08c0c051ba753",
-        "groupId": "1ca816537741758b92d6cca6aae5447a661318277c716cded0338e85ae44087a",
+        "deviceId": "85217cd3c1dc91a80652ec5495386c2a5c8ce75ac9da8ee25d0e6d6472cd9a03",
+        "groupId": "5d3ed1ba1e316b34b04d0e9a96c846481092496d16313da09058426e20bbe9d3",
         "label": "Microphone (Realtek High Definition Audio)"
       }
     ],
     "audiooutput": [
       {
-        "deviceId": "928a7edc3cad806553b3d854558d08ec523ee555590d251c6029a43e621ce2e4",
-        "groupId": "1ca816537741758b92d6cca6aae5447a661318277c716cded0338e85ae44087a",
+        "deviceId": "d45c6457543342a111d233ae45449d4979d331771230b3146addb1778291d545",
+        "groupId": "5d3ed1ba1e316b34b04d0e9a96c846481092496d16313da09058426e20bbe9d3",
         "label": "Speakers (Realtek High Definition Audio)"
       }
     ],
@@ -272,6 +268,8 @@
   "navigator.vendor": "Google Inc.",
   "navigator.vendorSub": "",
   "navigator.webdriver": false,
+  "rects:noise:enabled": true,
+  "rects:noise:seed": 773210364,
   "screen.availHeight": 1080,
   "screen.availLeft": 0,
   "screen.availTop": 0,
@@ -280,7 +278,7 @@
   "screen.height": 1080,
   "screen.pixelDepth": 24,
   "screen.width": 1920,
-  "timezone": "America/New_York",
+  "timezone": "Asia/Tokyo",
   "voices": [
     {
       "isDefault": true,
@@ -295,13 +293,6 @@
       "lang": "en-US",
       "name": "Microsoft Zira - English (United States)",
       "voiceUri": "Microsoft Zira - English (United States)"
-    },
-    {
-      "isDefault": false,
-      "isLocalService": true,
-      "lang": "en-US",
-      "name": "Microsoft Mark - English (United States)",
-      "voiceUri": "Microsoft Mark - English (United States)"
     }
   ],
   "webGl2:contextAttributes": {
@@ -868,8 +859,10 @@
     "WEBGL_provoking_vertex"
   ],
   "webGl:vendor": "Google Inc. (NVIDIA)",
+  "webrtc:localIp": "192.168.1.100",
+  "webrtc:publicIp": "82.22.73.75",
   "window.devicePixelRatio": 1,
-  "window.history.length": 9,
+  "window.history.length": 7,
   "window.innerHeight": 1041,
   "window.innerWidth": 1904,
   "window.outerHeight": 1080,

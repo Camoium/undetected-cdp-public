@@ -24,8 +24,6 @@ func main() {
 			HardwareConcurrency: 8,
 			CanvasNoise:         true,
 			CanvasNoiseSeed:     92343,
-			AudioNoise:          true, // Enable OfflineAudioContext fingerprint noise
-			AudioNoiseSeed:      999009,
 			FontNoiseSeed:       1230,
 			Timezone:            "Asia/Tokyo",
 			// Speech synthesis voice spoofing - define custom voices

@@ -31,9 +31,25 @@ func main() {
 			DeviceMemory:        8,
 			HardwareConcurrency: 8,
 			CanvasNoise:         true,
-			AudioNoise:          true,
+			DisableWebRTC:       true,
 		}),
-		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
+		//cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
+		cdp.WithProxy(cdp.Proxy{
+			// For SOCKS5 with auth, embed credentials in the URL
+			//Server: "socks5://127.0.0.1:1081",
+			// Or use HTTP proxy which supports CDP auth:
+			//Server:   "http://82.22.73.75:7281",
+			//Username: "lnvmpyru",
+			//Password: "5un1tb1azapa",
+			Server:   "http://34.85.113.40:8888",
+			Username: "myuser",
+			Password: "lazuli",
+			//	//Server:   "http://p.webshare.io:80",
+			//	//Username: "lnvmpyru-residential-214931",
+			//	//Password: "5un1tb1azapa",
+			//	//Server: "socks5://127.0.0.1:40000",
+			//	//Server: "http://127.0.0.1:8080",
+		}),
 	)
 	if err != nil {
 		log.Fatal(err)

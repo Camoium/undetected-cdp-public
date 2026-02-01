@@ -20,10 +20,7 @@ type Config struct {
 	WebGLVendor         string
 	WebGLRenderer       string
 	CanvasNoise         bool
-	AudioNoise          bool
 	CanvasNoiseSeed     int
-	AudioNoiseSeed      int // Seed for audio noise (0 = use CanvasNoiseSeed or random)
-	AudioSampleRate     int
 	FontNoiseSeed       int
 	Permissions         map[string]string // e.g. {"notifications": "granted", "geolocation": "prompt"}
 	Geolocation         *Geolocation      // Geolocation coordinates for spoofing
@@ -33,6 +30,8 @@ type Config struct {
 	RectsNoise     bool   // Enable getClientRects/getBoundingClientRect noise
 	RectsNoiseSeed int    // Seed for rects noise (0 = use CanvasNoiseSeed or random)
 	WebRTCLocalIP  string // Spoofed local IP for WebRTC ICE candidates (e.g. "192.168.1.100")
+	WebRTCPublicIP string // Spoofed public IP for WebRTC STUN candidates (e.g. "1.2.3.4")
+	DisableWebRTC  bool   // Completely disable WebRTC to prevent IP leaks
 	TextMetrics    bool   // Enable text metrics noise (uses canvas seed)
 	PerformanceAPI bool   // Enable performance API timing offset (uses canvas seed)
 }

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>WebRTC IP Leak Test - Detailed</title>
+    <style>
+        body { font-family: monospace; background: #1a1a2e; color: #eee; padding: 20px; }
+        h1 { color: #00ff88; }
+        h2 { color: #00aaff; margin-top: 30px; }
+        .candidate { background: #2a2a4e; padding: 10px; margin: 5px 0; border-radius: 5px; }
+        .ip { color: #ff6b6b; font-weight: bold; font-size: 18px; }
+        .private { color: #ffd93d; }
+        .public { color: #ff6b6b; }
+        .type { color: #6bcb77; }
+        .warning { background: #ff4444; color: white; padding: 10px; border-radius: 5px; }
+        .success { background: #44ff44; color: black; padding: 10px; border-radius: 5px; }
+        #results { margin-top: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+        th, td { border: 1px solid #444; padding: 8px; text-align: left; }
+        th { background: #333; }
+        .leak { background: #ff4444 !important; }
+        .safe { background: #44aa44 !important; }
+        button { background: #00aaff; color: white; border: none; padding: 15px 30px;
+                 font-size: 16px; cursor: pointer; border-radius: 5px; margin: 10px 5px; }
+        button:hover { background: #0088cc; }
+        #config { background: #2a2a4e; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        input { background: #1a1a2e; color: white; border: 1px solid #444; padding: 8px;
+                width: 200px; margin: 5px; }
+    </style>
+</head>
+<body>
+    <h1>WebRTC IP Leak Test - Comprehensive</h1>
+
+    <div id="config">
+        <h3>Expected IPs (Configure to match your settings)</h3>
+        <label>Expected Local IP: <input type="text" id="expectedLocal" value="192.168.1.100"></label>
+        <label>Expected Public IP: <input type="text" id="expectedPublic" value="82.22.73.75"></label>
+        <br><br>
+        <label>Real Local IP (to detect leaks): <input type="text" id="realLocal" placeholder="e.g., 192.168.1.5"></label>
+        <label>Real Public IP (to detect leaks): <input type="text" id="realPublic" value="103.157.94.28"></label>
+    </div>
+
+    <button onclick="runTest()">Run WebRTC Test</button>
+    <button onclick="runTurnTest()">Test with TURN Server</button>
+    <button onclick="clearResults()">Clear Results</button>
+
+    <div id="results"></div>
+
+    <h2>Raw ICE Candidates</h2>
+    <div id="rawCandidates"></div>
+
+    <h2>Detailed Analysis</h2>
+    <table id="analysisTable">
+        <thead>
+            <tr>
+                <th>Type</th>
+                <th>IP Address</th>
+                <th>Port</th>
+                <th>Protocol</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="analysisBody"></tbody>
+    </table>
+
+    <h2>Summary</h2>
+    <div id="summary"></div>
+
+    <script>
+    let foundIPs = new Set();
+    let candidates = [];
+
+    function clearResults() {
+        foundIPs.clear();
+        candidates = [];
+        document.getElementById('results').innerHTML = '';
+        document.getElementById('rawCandidates').innerHTML = '';
+        document.getElementById('analysisBody').innerHTML = '';
+        document.getElementById('summary').innerHTML = '';
+    }
+
+    function isPrivateIP(ip) {
+        if (ip.startsWith('10.')) return true;
+        if (ip.startsWith('192.168.')) return true;
+        if (ip.startsWith('172.')) {
+            const parts = ip.split('.');
+            const second = parseInt(parts[1]);
+            if (second >= 16 && second <= 31) return true;
+        }
+        if (ip.startsWith('127.')) return true;
+        if (ip.startsWith('169.254.')) return true;
+        // IPv6 private
+        if (ip === '::1') return true;
+        if (ip.toLowerCase().startsWith('fe80:')) return true;
+        if (ip.toLowerCase().startsWith('fc') || ip.toLowerCase().startsWith('fd')) return true;
+        return false;
+    }
+
+    function extractIP(candidate) {
+        // Extract IP from ICE candidate string
+        const parts = candidate.split(' ');
+        if (parts.length >= 5) {
+            return parts[4];
+        }
+        return null;
+    }
+
+    function extractType(candidate) {
+        const match = candidate.match(/typ (\w+)/);
+        return match ? match[1] : 'unknown';
+    }
+
+    function extractProtocol(candidate) {
+        const parts = candidate.split(' ');
+        return parts.length >= 3 ? parts[2] : 'unknown';
+    }
+
+    function extractPort(candidate) {
+        const parts = candidate.split(' ');
+        return parts.length >= 6 ? parts[5] : 'unknown';
+    }
+
+    function analyzeIP(ip, type) {
+        const expectedLocal = document.getElementById('expectedLocal').value;
+        const expectedPublic = document.getElementById('expectedPublic').value;
+        const realLocal = document.getElementById('realLocal').value;
+        const realPublic = document.getElementById('realPublic').value;
+
+        let status = 'unknown';
+        let isLeak = false;
+
+        if (ip === expectedLocal || ip === expectedPublic) {
+            status = 'SPOOFED OK';
+        } else if (ip === realLocal || ip === realPublic) {
+            status = 'LEAK DETECTED!';
+            isLeak = true;
+        } else if (isPrivateIP(ip) && ip !== expectedLocal) {
+            status = 'POSSIBLE LEAK (private)';
+            isLeak = true;
+        } else if (!isPrivateIP(ip) && ip !== expectedPublic) {
+            status = 'POSSIBLE LEAK (public)';
+            isLeak = true;
+        }
+
+        return { status, isLeak };
+    }
+
+    function addCandidate(candidate) {
+        const ip = extractIP(candidate);
+        const type = extractType(candidate);
+        const protocol = extractProtocol(candidate);
+        const port = extractPort(candidate);
+
+        if (ip && !foundIPs.has(ip)) {
+            foundIPs.add(ip);
+            candidates.push({ ip, type, protocol, port, raw: candidate });
+
+            // Add to raw candidates
+            const rawDiv = document.getElementById('rawCandidates');
+            const div = document.createElement('div');
+            div.className = 'candidate';
+            div.innerHTML = `<span class="type">[${type}]</span> <span class="ip">${ip}</span>:${port} (${protocol})<br><small>${candidate}</small>`;
+            rawDiv.appendChild(div);
+
+            // Add to analysis table
+            const { status, isLeak } = analyzeIP(ip, type);
+            const tbody = document.getElementById('analysisBody');
+            const row = document.createElement('tr');
+            row.className = isLeak ? 'leak' : 'safe';
+            row.innerHTML = `
+                <td>${type}</td>
+                <td><strong>${ip}</strong></td>
+                <td>${port}</td>
+                <td>${protocol}</td>
+                <td>${status}</td>
+            `;
+            tbody.appendChild(row);
+        }
+    }
+
+    async function runTest() {
+        clearResults();
+        document.getElementById('results').innerHTML = '<p>Running WebRTC test with STUN servers...</p>';
+
+        const config = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' },
+                { urls: 'stun:stun.services.mozilla.com' }
+            ]
+        };
+
+        try {
+            const pc = new RTCPeerConnection(config);
+
+            pc.onicecandidate = (event) => {
+                if (event.candidate) {
+                    addCandidate(event.candidate.candidate);
+                }
+            };
+
+            pc.onicegatheringstatechange = () => {
+                if (pc.iceGatheringState === 'complete') {
+                    updateSummary();
+                    document.getElementById('results').innerHTML = '<p class="success">Test complete! See results below.</p>';
+                }
+            };
+
+            // Create data channel to trigger ICE gathering
+            pc.createDataChannel('test');
+
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+
+            // Timeout for slow connections
+            setTimeout(() => {
+                if (foundIPs.size === 0) {
+                    document.getElementById('results').innerHTML = '<p class="warning">No candidates found. WebRTC may be disabled or blocked.</p>';
+                }
+                updateSummary();
+            }, 10000);
+
+        } catch (e) {
+            document.getElementById('results').innerHTML = `<p class="warning">Error: ${e.message}</p>`;
+        }
+    }
+
+    async function runTurnTest() {
+        clearResults();
+        document.getElementById('results').innerHTML = '<p>Running WebRTC test with TURN server...</p>';
+
+        // Using a public TURN server for testing
+        // In real usage, you'd use your own TURN server
+        const config = {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                // Public TURN servers for testing (may have rate limits)
+                {
+                    urls: 'turn:openrelay.metered.ca:80',
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
+                },
+                {
+                    urls: 'turn:openrelay.metered.ca:443',
+                    username: 'openrelayproject',
+                    credential: 'openrelayproject'
+                }
+            ],
+            iceTransportPolicy: 'all' // Try 'relay' to force TURN only
+        };
+
+        try {
+            const pc = new RTCPeerConnection(config);
+
+            pc.onicecandidate = (event) => {
+                if (event.candidate) {
+                    addCandidate(event.candidate.candidate);
+                }
+            };
+
+            pc.onicegatheringstatechange = () => {
+                if (pc.iceGatheringState === 'complete') {
+                    updateSummary();
+                    document.getElementById('results').innerHTML = '<p class="success">TURN test complete! See results below.</p>';
+                }
+            };
+
+            pc.createDataChannel('test');
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+
+            setTimeout(() => {
+                updateSummary();
+            }, 15000);
+
+        } catch (e) {
+            document.getElementById('results').innerHTML = `<p class="warning">Error: ${e.message}</p>`;
+        }
+    }
+
+    function updateSummary() {
+        const expectedLocal = document.getElementById('expectedLocal').value;
+        const expectedPublic = document.getElementById('expectedPublic').value;
+        const realPublic = document.getElementById('realPublic').value;
+
+        let hasLeak = false;
+        let leakedIPs = [];
+
+        for (const ip of foundIPs) {
+            if (ip === realPublic) {
+                hasLeak = true;
+                leakedIPs.push(ip + ' (your real public IP!)');
+            } else if (isPrivateIP(ip) && ip !== expectedLocal) {
+                hasLeak = true;
+                leakedIPs.push(ip + ' (unexpected private IP)');
+            } else if (!isPrivateIP(ip) && ip !== expectedPublic) {
+                hasLeak = true;
+                leakedIPs.push(ip + ' (unexpected public IP)');
+            }
+        }
+
+        const summaryDiv = document.getElementById('summary');
+
+        if (foundIPs.size === 0) {
+            summaryDiv.innerHTML = '<p class="warning">No IPs detected. WebRTC may be disabled.</p>';
+        } else if (hasLeak) {
+            summaryDiv.innerHTML = `
+                <p class="warning">
+                    <strong>LEAK DETECTED!</strong><br>
+                    The following IPs may be exposing your real identity:<br>
+                    ${leakedIPs.map(ip => '- ' + ip).join('<br>')}
+                </p>
+            `;
+        } else {
+            summaryDiv.innerHTML = `
+                <p class="success">
+                    <strong>NO LEAKS DETECTED!</strong><br>
+                    All ${foundIPs.size} IP(s) match expected spoofed values:<br>
+                    ${Array.from(foundIPs).map(ip => '- ' + ip).join('<br>')}
+                </p>
+            `;
+        }
+
+        // Show candidate type breakdown
+        const types = {};
+        for (const c of candidates) {
+            types[c.type] = types[c.type] || [];
+            types[c.type].push(c.ip);
+        }
+
+        summaryDiv.innerHTML += `
+            <h3>Candidate Types Found:</h3>
+            <ul>
+                ${Object.entries(types).map(([type, ips]) =>
+                    `<li><strong>${type}:</strong> ${ips.join(', ')}</li>`
+                ).join('')}
+            </ul>
+        `;
+    }
+
+    // Auto-run on page load
+    // setTimeout(runTest, 1000);
+    </script>
+</body>
+</html>

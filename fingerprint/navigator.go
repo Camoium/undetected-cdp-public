@@ -1,6 +1,9 @@
 package fingerprint
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 func generateNavigator(fp map[string]interface{}, cfg Config) {
 	ua := cfg.UserAgent
@@ -230,44 +233,32 @@ func generateCanvas(fp map[string]interface{}, cfg Config) {
 }
 
 func generateAudio(fp map[string]interface{}, cfg Config) {
-	sampleRate := cfg.AudioSampleRate
-	if sampleRate == 0 {
-		sampleRate = 48000
-	}
-	fp["AudioContext:sampleRate"] = sampleRate
-	fp["AudioContext:maxChannelCount"] = 6
+	// Audio fingerprint spoofing - minimal approach (like Camoufox)
+	// Only spoof: maxChannelCount and outputLatency
+	// Do NOT spoof: sampleRate (causes mismatch), baseLatency (hardware-dependent)
+	// Do NOT add noise to audio data (easily detected as modification)
 
-	// Audio latency values (in seconds)
-	// baseLatency: The base latency of the AudioContext
-	// outputLatency: The output latency of the audio context
-	// These values vary by OS and audio hardware
+	// Standard channel count for most systems
+	fp["AudioContext:maxChannelCount"] = 2
+
+	// Only set outputLatency - typical values by OS
+	// Do NOT set baseLatency to avoid detection (let hardware value through)
 	switch cfg.OS {
 	case "windows":
-		// Windows typically has higher latency due to WASAPI/DirectSound
-		fp["AudioContext:baseLatency"] = 0.01   // 10ms - typical for Windows
-		fp["AudioContext:outputLatency"] = 0.02 // 20ms
+		// Windows typically has higher latency due to WASAPI
+		fp["AudioContext:outputLatency"] = 0.02 // 20ms typical
 	case "macos":
 		// macOS CoreAudio has lower latency
-		fp["AudioContext:baseLatency"] = 0.005333333333333333   // ~5.3ms
-		fp["AudioContext:outputLatency"] = 0.013333333333333334 // ~13.3ms
+		fp["AudioContext:outputLatency"] = 0.013 // ~13ms
 	default: // linux
 		// Linux with PulseAudio/ALSA
-		fp["AudioContext:baseLatency"] = 0.005333333333333333   // ~5.3ms
-		fp["AudioContext:outputLatency"] = 0.010666666666666666 // ~10.7ms
+		fp["AudioContext:outputLatency"] = 0.01 // ~10ms
 	}
 
-	// Audio noise for OfflineAudioContext fingerprint protection
-	fp["audio:noise:enabled"] = cfg.AudioNoise
-	if cfg.AudioNoise {
-		// Use AudioNoiseSeed if provided, otherwise fall back to CanvasNoiseSeed, then random
-		if cfg.AudioNoiseSeed != 0 {
-			fp["audio:noise:seed"] = cfg.AudioNoiseSeed
-		} else if cfg.CanvasNoiseSeed != 0 {
-			fp["audio:noise:seed"] = cfg.CanvasNoiseSeed
-		} else {
-			fp["audio:noise:seed"] = randInt(0, 1073741823)
-		}
-	}
+	// NOTE: Audio noise is DISABLED as it causes detection
+	// Adding noise to OfflineAudioContext creates unique fingerprints
+	// that don't match known browser profiles
+	// The cfg.AudioNoise setting is intentionally ignored
 }
 
 func generateConnection(fp map[string]interface{}) {
@@ -461,11 +452,76 @@ func generateRectsNoise(fp map[string]interface{}, cfg Config) {
 	}
 }
 
+// isValidIPv4 checks if a string is a valid IPv4 address
+func isValidIPv4(ip string) bool {
+	parts := strings.Split(ip, ".")
+	if len(parts) != 4 {
+		return false
+	}
+	for _, part := range parts {
+		if len(part) == 0 || len(part) > 3 {
+			return false
+		}
+		n := 0
+		for _, c := range part {
+			if c < '0' || c > '9' {
+				return false
+			}
+			n = n*10 + int(c-'0')
+		}
+		if n > 255 {
+			return false
+		}
+		// No leading zeros (except for "0" itself)
+		if len(part) > 1 && part[0] == '0' {
+			return false
+		}
+	}
+	return true
+}
+
+// isValidIPv6 checks if a string looks like a valid IPv6 address (basic check)
+func isValidIPv6(ip string) bool {
+	// Basic check: must contain at least one colon and valid hex characters
+	if !strings.Contains(ip, ":") {
+		return false
+	}
+	for _, c := range ip {
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F') || c == ':') {
+			return false
+		}
+	}
+	return true
+}
+
+// isValidIP checks if a string is a valid IP address (IPv4 or IPv6)
+func isValidIP(ip string) bool {
+	return isValidIPv4(ip) || isValidIPv6(ip)
+}
+
 // generateWebRTC configures WebRTC IP spoofing
-// This prevents local IP address leakage via ICE candidates
+// This prevents local and public IP address leakage via ICE candidates
+// IMPORTANT: WebRTCPublicIP should be set to your PROXY/VPN IP (the IP you want to appear as)
+// NOT your real public IP!
 func generateWebRTC(fp map[string]interface{}, cfg Config) {
+	// If WebRTC is disabled, mark it in the fingerprint
+	if cfg.DisableWebRTC {
+		fp["webrtc:disabled"] = true
+		return
+	}
+
 	if cfg.WebRTCLocalIP != "" {
+		if !isValidIP(cfg.WebRTCLocalIP) {
+			// Log warning but still set the value - let the C++ layer handle it
+			fmt.Printf("WARNING: WebRTCLocalIP '%s' does not appear to be a valid IP address\n", cfg.WebRTCLocalIP)
+		}
 		fp["webrtc:localIp"] = cfg.WebRTCLocalIP
+	}
+	if cfg.WebRTCPublicIP != "" {
+		if !isValidIP(cfg.WebRTCPublicIP) {
+			fmt.Printf("WARNING: WebRTCPublicIP '%s' does not appear to be a valid IP address\n", cfg.WebRTCPublicIP)
+		}
+		fp["webrtc:publicIp"] = cfg.WebRTCPublicIP
 	}
 }
 

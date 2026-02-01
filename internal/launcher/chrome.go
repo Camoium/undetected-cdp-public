@@ -34,6 +34,7 @@ type Options struct {
 	Proxy              *Proxy
 	FingerprintEnvVars map[string]string
 	TargetOS           string // Target OS for fontconfig selection (linux, windows, macos)
+	WebRTCIPPolicy     string // WebRTC IP handling policy (empty = disabled, or "default_public_and_private_interfaces")
 }
 
 type Proxy struct {
@@ -93,6 +94,13 @@ func Launch(ctx context.Context, opts Options) (*Chrome, error) {
 
 	if opts.Proxy != nil && opts.Proxy.Server != "" {
 		args = append(args, fmt.Sprintf("--proxy-server=%s", opts.Proxy.Server))
+	}
+
+	// Add WebRTC IP handling policy flag if configured
+	// This overrides the default disabled policy when WebRTC spoofing is configured
+	if opts.WebRTCIPPolicy != "" {
+		args = append(args, fmt.Sprintf("--force-webrtc-ip-handling-policy=%s", opts.WebRTCIPPolicy))
+		fmt.Printf("[undetected-cdp] WebRTC enabled with policy: %s\n", opts.WebRTCIPPolicy)
 	}
 
 	args = append(args, opts.Args...)

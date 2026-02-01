@@ -12,10 +12,10 @@ func main() {
 	browser, err := cdp.Launch(
 		cdp.WithFingerprint(cdp.FingerprintConfig{
 			// OS and locale
-			OS:       "windows",
+			OS:        "windows",
 			OSVersion: "11",
-			Locale:   "en-US",
-			Timezone: "America/New_York",
+			Locale:    "en-US",
+			Timezone:  "Asia/Tokyo",
 
 			// Screen dimensions
 			ScreenWidth:  1920,
@@ -26,53 +26,61 @@ func main() {
 			HardwareConcurrency: 8,
 
 			// Canvas fingerprint noise
-			CanvasNoise:     true,
-			CanvasNoiseSeed: 12345, // Deterministic seed for reproducibility
-
-			// Audio fingerprint noise
-			AudioNoise:      true,
-			AudioNoiseSeed:  12345,
-			AudioSampleRate: 48000,
+			CanvasNoise: true,
+			//CanvasNoiseSeed: 12345, // Deterministic seed for reproducibility
 
 			// Font noise
-			FontNoiseSeed: 12345,
+			//FontNoiseSeed: 12345,
 
 			// NEW: Client rects noise (getClientRects/getBoundingClientRect)
-			RectsNoise:     true,
-			RectsNoiseSeed: 12345,
-
-			// NEW: WebRTC IP spoofing - prevents local IP disclosure
+			RectsNoise: true,
+			////RectsNoiseSeed: 12345,
+			//
+			//DisableWebRTC: true,
+			//// NEW: WebRTC IP spoofing - prevents local IP disclosure
 			WebRTCLocalIP: "192.168.1.100",
-
-			// NEW: Text metrics noise (uses canvas seed)
+			//
+			//// NEW: WebRTC Public IP spoofing - MUST match your proxy/VPN IP!
+			//// Set this to the IP you want to appear as (your proxy), NOT your real IP
+			WebRTCPublicIP: "82.22.73.75",
+			//
+			//// NEW: Text metrics noise (uses canvas seed)
 			TextMetrics: true,
-
-			// NEW: Performance API timing offset (uses canvas seed)
+			//
+			//// NEW: Performance API timing offset (uses canvas seed)
 			PerformanceAPI: true,
-
-			// Permission spoofing
-			Permissions: map[string]string{
-				"notifications": "denied",
-				"geolocation":   "prompt",
-				"camera":        "denied",
-				"microphone":    "denied",
-			},
-
-			// Geolocation spoofing
-			Geolocation: &cdp.GeoConfig{
-				Latitude:  40.7128,  // New York City
-				Longitude: -74.0060,
-				Accuracy:  10,
-			},
-
-			// Speech synthesis voices
+			//
+			//// Permission spoofing
+			//Permissions: map[string]string{
+			//	"notifications": "denied",
+			//	"geolocation":   "prompt",
+			//	"camera":        "denied",
+			//	"microphone":    "denied",
+			//},
+			//
+			//// Geolocation spoofing
+			//Geolocation: &cdp.GeoConfig{
+			//	Latitude:  40.7128, // New York City
+			//	Longitude: -74.0060,
+			//	Accuracy:  10,
+			//},
+			//
+			//// Speech synthesis voices
 			Voices: []cdp.VoiceConfig{
 				{Lang: "en-US", Name: "Microsoft David - English (United States)", VoiceURI: "Microsoft David - English (United States)", IsDefault: true, IsLocalService: true},
 				{Lang: "en-US", Name: "Microsoft Zira - English (United States)", VoiceURI: "Microsoft Zira - English (United States)", IsDefault: false, IsLocalService: true},
 			},
 		}),
 		cdp.WithHeadless(false),
-		// cdp.WithExecutablePath("/path/to/chromiox"),
+		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
+		cdp.WithProxy(cdp.Proxy{
+			Server:   "http://82.22.73.75:7281",
+			Username: "lnvmpyru",
+			Password: "5un1tb1azapa",
+			//Server:   "http://34.85.113.40:8888",
+			//Username: "myuser",
+			//Password: "lazuli",
+		}),
 	)
 	if err != nil {
 		log.Fatal(err)
@@ -84,8 +92,10 @@ func main() {
 		log.Fatal(err)
 	}
 
+	targetUrl := "https://demo.fingerprint.com/playground"
+	//targetUrl := "https://www.browserscan.net/"
 	// Navigate to a fingerprint test site
-	if err := page.Navigate("https://browserleaks.com/webrtc"); err != nil {
+	if err := page.Navigate(targetUrl); err != nil {
 		log.Fatal(err)
 	}
 
