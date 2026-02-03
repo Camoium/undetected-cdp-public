@@ -139,13 +139,13 @@ func Generate(cfg Config) (map[string]interface{}, error) {
 
 	// Generate all fingerprint components
 	generateNavigator(fp, cfg, profile)
-	generateScreen(fp, cfg, profile)
+	generateScreen(fp, cfg, profile, rng)
 	generateHeaders(fp, cfg, profile)
 	generateTimezoneLocale(fp, cfg)
 	generateCanvas(fp, rng)
 	generateAudio(fp, cfg)
 	generateConnection(fp, rng)
-	generateBattery(fp, rng)
+	generateBattery(fp, cfg, rng)
 	generateMediaDevices(fp, cfg, rng)
 	generateFonts(fp, cfg, rng)
 	generateGeolocation(fp)
@@ -154,7 +154,7 @@ func Generate(cfg Config) (map[string]interface{}, error) {
 	generateRectsNoise(fp, rng)
 	generateWebRTC(fp, cfg)
 
-	if err := generateWebGL(fp, cfg); err != nil {
+	if err := generateWebGL(fp, cfg, rng); err != nil {
 		return nil, err
 	}
 
@@ -194,8 +194,11 @@ func generateProfile(os string, rng *seededRand) deviceProfile {
 			{3840, 2160, 4}, // 4K
 			{1680, 1050, 3},
 		}
-		memoryOptions = []int{8, 4, 8} // 8/16 GB most common
-		cpuOptions = []int{8, 16, 32, 64, 128}
+		// Realistic memory distribution (Chrome caps at 8, but reports actual buckets)
+		// Values: 2, 4, 8 with realistic weights
+		memoryOptions = []int{4, 4, 8, 8, 8, 2} // ~50% 8GB, ~33% 4GB, ~17% 2GB
+		// Realistic CPU cores: 4-16 covers 99% of users
+		cpuOptions = []int{4, 4, 6, 8, 8, 8, 12, 16} // Weighted toward 4-8 cores
 		defaultOSVersion = "11"
 
 	case "macos":
@@ -206,8 +209,10 @@ func generateProfile(os string, rng *seededRand) deviceProfile {
 			{2880, 1800, 15}, // MacBook Pro
 			{1680, 1050, 10},
 		}
-		memoryOptions = []int{8, 16, 16, 8}  // Mac users typically have more RAM
-		cpuOptions = []int{8, 10, 12, 8, 10} // Apple Silicon typical
+		// Mac users typically have more RAM
+		memoryOptions = []int{8, 8, 8, 16, 16} // Macs usually 8-16GB
+		// Apple Silicon: 8-12 cores typical, Intel Macs: 4-8
+		cpuOptions = []int{4, 6, 8, 8, 8, 10, 10, 12}
 		defaultOSVersion = "14"
 
 	default: // linux
@@ -218,8 +223,9 @@ func generateProfile(os string, rng *seededRand) deviceProfile {
 			{3840, 2160, 10},
 			{1280, 1024, 5},
 		}
-		memoryOptions = []int{8, 4, 8} // 8/16 GB most common
-		cpuOptions = []int{8, 16, 32, 64, 128}
+		// Linux users vary widely
+		memoryOptions = []int{4, 8, 8, 8, 16, 2} // Mix of setups
+		cpuOptions = []int{4, 4, 6, 8, 8, 12, 16}
 		defaultOSVersion = "6.5"
 	}
 
@@ -245,7 +251,17 @@ func generateProfile(os string, rng *seededRand) deviceProfile {
 	// Select memory and CPU (correlated - more memory often means more cores)
 	memIdx := rng.intn(len(memoryOptions))
 	memory := memoryOptions[memIdx]
-	cpuIdx := memIdx % len(cpuOptions)
+	// CPU selection: use separate random but keep some correlation
+	// Higher memory index tends toward higher CPU counts
+	cpuBaseIdx := memIdx % len(cpuOptions)
+	cpuVariation := rng.intn(3) - 1 // -1, 0, or 1
+	cpuIdx := cpuBaseIdx + cpuVariation
+	if cpuIdx < 0 {
+		cpuIdx = 0
+	}
+	if cpuIdx >= len(cpuOptions) {
+		cpuIdx = len(cpuOptions) - 1
+	}
 	cpu := cpuOptions[cpuIdx]
 
 	// Build user agent using version constants

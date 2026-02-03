@@ -2,9 +2,13 @@ package cdp
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log"
+	"os"
+	"path/filepath"
 	"sync"
 	"time"
 
@@ -151,6 +155,28 @@ func Launch(opts ...Option) (*Browser, error) {
 			Username: cfg.Proxy.Username,
 			Password: cfg.Proxy.Password,
 		}
+	}
+
+	// Auto-generate deterministic profile directory when:
+	// - UserDataDir is not specified
+	// - Fingerprint config is provided with a Seed
+	// This ensures consistent browser state (cookies, localStorage) per identity
+	if cfg.UserDataDir == "" && cfg.Fingerprint != nil && cfg.Fingerprint.Seed != 0 {
+		proxyServer := ""
+		if cfg.Proxy != nil {
+			proxyServer = cfg.Proxy.Server
+		}
+		targetOS := cfg.Fingerprint.OS
+		if targetOS == "" {
+			targetOS = "auto"
+		}
+		profileDir, err := GenerateProfileDir(proxyServer, targetOS, cfg.Fingerprint.Seed)
+		if err != nil {
+			cancel()
+			return nil, wrapError("profile_dir", err)
+		}
+		cfg.UserDataDir = profileDir
+		fmt.Printf("[undetected-cdp] Using persistent profile: %s\n", profileDir)
 	}
 
 	var fpEnvVars map[string]string
@@ -411,4 +437,40 @@ func getIntFromFP(fp map[string]interface{}, key string) (int, bool) {
 		return int(v), true
 	}
 	return 0, false
+}
+
+// GenerateProfileDir creates a deterministic profile directory path based on
+// proxy server, OS, and seed. This ensures the same configuration always uses
+// the same browser profile, which is more realistic and helps avoid detection.
+//
+// The path format is: ~/.undetected-cdp/profiles/{hash}
+// where hash is derived from: proxy_server + os + seed
+//
+// This approach provides:
+// - Consistent browser state (cookies, localStorage, history) per identity
+// - Realistic behavior matching real users who don't use random profiles
+// - Better anti-detection since fingerprint matches persistent browser state
+func GenerateProfileDir(proxyServer, targetOS string, seed int64) (string, error) {
+	// Build identity string from configuration
+	identity := fmt.Sprintf("%s|%s|%d", proxyServer, targetOS, seed)
+
+	// Create a short hash for the directory name
+	hash := sha256.Sum256([]byte(identity))
+	hashStr := hex.EncodeToString(hash[:8]) // Use first 8 bytes (16 hex chars)
+
+	// Get home directory
+	homeDir, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("failed to get home directory: %w", err)
+	}
+
+	// Create profile directory path
+	profileDir := filepath.Join(homeDir, ".undetected-cdp", "profiles", hashStr)
+
+	// Ensure directory exists
+	if err := os.MkdirAll(profileDir, 0755); err != nil {
+		return "", fmt.Errorf("failed to create profile directory: %w", err)
+	}
+
+	return profileDir, nil
 }

@@ -59,6 +59,8 @@ func main() {
 	fmt.Println("Browser launched with simplified fingerprint config:")
 	fmt.Println("- OS: windows (screen, hardware, WebGL auto-selected)")
 	fmt.Println("- Seed: 12345 (deterministic fingerprint)")
+	fmt.Println("- Profile directory: auto-generated from proxy+os+seed")
+	fmt.Println("  (Same config = same browser profile = persistent cookies/history)")
 	fmt.Println("- Canvas/Font/Rects noise: auto-enabled")
 	fmt.Println("- WebRTC IP: spoofed")
 	fmt.Println("")

@@ -23,9 +23,10 @@ func main() {
 		cdp.WithHeadless(false),
 		cdp.WithFingerprint(cdp.FingerprintConfig{
 			OS:            targetOS,
-			Seed:          0, // Deterministic fingerprint
+			Seed:          123, // Deterministic fingerprint
 			Locale:        "en-US",
 			DisableWebRTC: true,
+			Timezone:      "Asia/Tokyo",
 		}),
 		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
 		cdp.WithProxy(cdp.Proxy{

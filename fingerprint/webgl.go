@@ -5,10 +5,8 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
-	"math/rand"
 	"os"
 	"path/filepath"
-	"time"
 
 	_ "modernc.org/sqlite"
 )
@@ -18,10 +16,6 @@ var embeddedDB embed.FS
 
 var webglDB *sql.DB
 var tempDBPath string
-
-func init() {
-	rand.Seed(time.Now().UnixNano())
-}
 
 func getWebGLDB() (*sql.DB, error) {
 	if webglDB != nil {
@@ -48,7 +42,7 @@ func getWebGLDB() (*sql.DB, error) {
 	return db, nil
 }
 
-func generateWebGL(fp map[string]interface{}, cfg Config) error {
+func generateWebGL(fp map[string]interface{}, cfg Config, rng *seededRand) error {
 	db, err := getWebGLDB()
 	if err != nil {
 		return err
@@ -103,7 +97,8 @@ func generateWebGL(fp map[string]interface{}, cfg Config) error {
 	if len(entries) == 1 {
 		selectedData = entries[0].data
 	} else {
-		r := rand.Float64() * totalProb
+		// Use seeded RNG for deterministic selection
+		r := rng.float64() * totalProb
 		cumulative := 0.0
 		for _, e := range entries {
 			cumulative += e.prob
