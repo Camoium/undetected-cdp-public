@@ -25,22 +25,14 @@ func main() {
 
 	browser, err := cdp.Launch(
 		cdp.WithFingerprint(cdp.FingerprintConfig{
-			OS:                  "windows",
-			OSVersion:           "11",
-			Locale:              "en-US",
-			Timezone:            "Asia/Tokyo",
-			ScreenWidth:         1920,
-			ScreenHeight:        1080,
-			DeviceMemory:        8,
-			HardwareConcurrency: 8,
+			OS:       "windows",
+			Seed:     12345,
+			Locale:   "en-US",
+			Timezone: "Asia/Tokyo",
 
 			// WebRTC spoofing configuration
 			WebRTCLocalIP:  localIP,
 			WebRTCPublicIP: publicIP,
-
-			// Other fingerprint settings
-			CanvasNoise:     true,
-			CanvasNoiseSeed: 12345,
 		}),
 		cdp.WithHeadless(false),
 		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
@@ -70,21 +62,12 @@ func main() {
 	fmt.Println("=== MANUAL VERIFICATION CHECKLIST ===")
 	fmt.Println("")
 	fmt.Println("1. Check 'Local IP Address' section:")
-	fmt.Printf("   ✓ Should show: %s\n", localIP)
-	fmt.Printf("   ✗ Should NOT show your real local IP\n")
+	fmt.Printf("   Should show: %s\n", localIP)
+	fmt.Printf("   Should NOT show your real local IP\n")
 	fmt.Println("")
 	fmt.Println("2. Check 'Public IP Address' section:")
-	fmt.Printf("   ✓ Should show: %s (proxy IP)\n", publicIP)
-	fmt.Printf("   ✗ Should NOT show: %s (real IP)\n", realPublicIP)
-	fmt.Println("")
-	fmt.Println("3. Check 'WebRTC Leak Test' section:")
-	fmt.Println("   ✓ All IPs should match your proxy")
-	fmt.Println("   ✗ No Bangladesh IPs should appear")
-	fmt.Println("")
-	fmt.Println("4. Check ICE Candidate types:")
-	fmt.Println("   - host: should show spoofed local IP")
-	fmt.Println("   - srflx (STUN): should show proxy IP")
-	fmt.Println("   - relay (TURN): should show proxy IP (if available)")
+	fmt.Printf("   Should show: %s (proxy IP)\n", publicIP)
+	fmt.Printf("   Should NOT show: %s (real IP)\n", realPublicIP)
 	fmt.Println("")
 	fmt.Println("Press Ctrl+C to run next test or exit...")
 

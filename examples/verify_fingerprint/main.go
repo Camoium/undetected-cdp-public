@@ -11,44 +11,27 @@ import (
 )
 
 func main() {
-	fmt.Println("🔍 Fingerprint Verification Example")
-	fmt.Println("====================================")
+	fmt.Println("Fingerprint Verification Example")
+	fmt.Println("=================================")
 
 	// Determine OS for fingerprint config
 	targetOS := "windows" // Change to "linux","windows" or "macos" as needed
-	targetUrl := ""
-	targetUrl = "file:///home/uzzalh/Workplace/github/uzzalhcse/undetected-cdp/verify_fingerprint.html"
-	targetUrl = "https://demo.fingerprint.com/playground"
+	targetUrl := "https://demo.fingerprint.com/playground"
+
 	// Launch browser with fingerprint
 	browser, err := cdp.Launch(
 		cdp.WithHeadless(false),
 		cdp.WithFingerprint(cdp.FingerprintConfig{
-			OS:     targetOS,
-			Locale: "en-US",
-			//Timezone:            "America/New_York",
-			ScreenWidth:         1920,
-			ScreenHeight:        1080,
-			DeviceMemory:        8,
-			HardwareConcurrency: 8,
-			CanvasNoise:         true,
-			DisableWebRTC:       true,
+			OS:            targetOS,
+			Seed:          0, // Deterministic fingerprint
+			Locale:        "en-US",
+			DisableWebRTC: true,
 		}),
-		//cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
+		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
 		cdp.WithProxy(cdp.Proxy{
-			// For SOCKS5 with auth, embed credentials in the URL
-			//Server: "socks5://127.0.0.1:1081",
-			// Or use HTTP proxy which supports CDP auth:
-			//Server:   "http://82.22.73.75:7281",
-			//Username: "lnvmpyru",
-			//Password: "5un1tb1azapa",
-			Server:   "http://34.85.113.40:8888",
-			Username: "myuser",
-			Password: "lazuli",
-			//	//Server:   "http://p.webshare.io:80",
-			//	//Username: "lnvmpyru-residential-214931",
-			//	//Password: "5un1tb1azapa",
-			//	//Server: "socks5://127.0.0.1:40000",
-			//	//Server: "http://127.0.0.1:8080",
+			Server:   "http://82.22.89.75:7781",
+			Username: "lnvmpyru",
+			Password: "5un1tb1azapa",
 		}),
 	)
 	if err != nil {
@@ -80,7 +63,7 @@ func main() {
 	}
 
 	// Verify fingerprint against the generated JSON file
-	fmt.Printf("\n📁 Verifying against: %s\n", fingerprintFile)
+	fmt.Printf("\nVerifying against: %s\n", fingerprintFile)
 	result, err := page.VerifyFingerprint(fingerprintFile)
 	if err != nil {
 		log.Fatalf("Verification failed: %v", err)
@@ -91,20 +74,20 @@ func main() {
 
 	// Check if fully verified
 	if result.IsFullyVerified() {
-		fmt.Println("\n✅ All fingerprint properties are correctly applied!")
+		fmt.Println("\nAll fingerprint properties are correctly applied!")
 	} else {
-		fmt.Printf("\n⚠️  %d properties failed verification\n", result.Failed)
+		fmt.Printf("\n%d properties failed verification\n", result.Failed)
 	}
 
 	// You can also collect and inspect individual values
-	fmt.Println("\n📊 Collecting current browser fingerprint...")
+	fmt.Println("\nCollecting current browser fingerprint...")
 	fp, err := page.CollectBrowserFingerprint()
 	if err != nil {
 		log.Fatalf("Failed to collect fingerprint: %v", err)
 	}
 
 	// Print some key values
-	fmt.Println("\n🔑 Key Fingerprint Values:")
+	fmt.Println("\nKey Fingerprint Values:")
 	fmt.Printf("   User Agent:   %v\n", fp["navigator.userAgent"])
 	fmt.Printf("   Platform:     %v\n", fp["navigator.platform"])
 	fmt.Printf("   Webdriver:    %v\n", fp["navigator.webdriver"])
@@ -113,8 +96,7 @@ func main() {
 	fmt.Printf("   WebGL Vendor: %v\n", fp["webGl:vendor"])
 
 	// Keep browser open for manual inspection
-	fmt.Println("\n🌐 Browser is open. Press Ctrl+C to close.")
-	fmt.Println("   You can also open verify_fingerprint.html in the browser for visual verification.")
+	fmt.Println("\nBrowser is open. Press Ctrl+C to close.")
 
 	// Keep running
 	select {}

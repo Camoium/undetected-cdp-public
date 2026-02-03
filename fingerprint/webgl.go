@@ -67,16 +67,9 @@ func generateWebGL(fp map[string]interface{}, cfg Config) error {
 		osCol = "mac"
 	}
 
-	var query string
-	var rows *sql.Rows
-
-	if cfg.WebGLVendor != "" && cfg.WebGLRenderer != "" {
-		query = fmt.Sprintf("SELECT data FROM webgl_fingerprints WHERE vendor = ? AND renderer = ? AND %s > 0", osCol)
-		rows, err = db.Query(query, cfg.WebGLVendor, cfg.WebGLRenderer)
-	} else {
-		query = fmt.Sprintf("SELECT data, %s FROM webgl_fingerprints WHERE %s > 0", osCol, osCol)
-		rows, err = db.Query(query)
-	}
+	// Auto-select WebGL config based on OS probability
+	query := fmt.Sprintf("SELECT data, %s FROM webgl_fingerprints WHERE %s > 0", osCol, osCol)
+	rows, err := db.Query(query)
 
 	if err != nil {
 		generateFallbackWebGL(fp, cfg)
@@ -94,19 +87,11 @@ func generateWebGL(fp map[string]interface{}, cfg Config) error {
 
 	for rows.Next() {
 		var e webglEntry
-		if cfg.WebGLVendor != "" && cfg.WebGLRenderer != "" {
-			if err := rows.Scan(&e.data); err != nil {
-				continue
-			}
-			entries = append(entries, e)
-			break
-		} else {
-			if err := rows.Scan(&e.data, &e.prob); err != nil {
-				continue
-			}
-			entries = append(entries, e)
-			totalProb += e.prob
+		if err := rows.Scan(&e.data, &e.prob); err != nil {
+			continue
 		}
+		entries = append(entries, e)
+		totalProb += e.prob
 	}
 
 	if len(entries) == 0 {

@@ -11,8 +11,8 @@ import (
 func main() {
 	// Generate fingerprint with specific seed
 	cfg := fingerprint.Config{
-		OS:            "windows",
-		FontNoiseSeed: 12345,
+		OS:   "windows",
+		Seed: 12345, // All noise seeds derived from this
 	}
 
 	fp, err := fingerprint.Generate(cfg)
@@ -20,11 +20,16 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// Print just the fonts:noise:seed value
+	// Print the fonts:noise:seed value (derived from main seed)
 	if seed, ok := fp["fonts:noise:seed"]; ok {
 		fmt.Printf("fonts:noise:seed = %v (type: %T)\n", seed, seed)
 	} else {
 		fmt.Println("fonts:noise:seed NOT FOUND in fingerprint!")
+	}
+
+	// Print canvas:noise:seed
+	if seed, ok := fp["canvas:noise:seed"]; ok {
+		fmt.Printf("canvas:noise:seed = %v (type: %T)\n", seed, seed)
 	}
 
 	// Print full JSON to verify

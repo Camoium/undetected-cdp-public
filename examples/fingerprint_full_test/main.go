@@ -12,14 +12,9 @@ import (
 func main() {
 	browser, err := cdp.Launch(
 		cdp.WithFingerprint(cdp.FingerprintConfig{
-			OS:                  "windows",
-			Locale:              "en-US",
-			ScreenWidth:         1920,
-			ScreenHeight:        1080,
-			DeviceMemory:        8,
-			HardwareConcurrency: 8,
-			CanvasNoise:         true,
-			CanvasNoiseSeed:     2333,
+			OS:     "windows",
+			Seed:   2333, // Deterministic fingerprint
+			Locale: "en-US",
 		}),
 		//cdp.WithHeadless(true),
 	)
@@ -76,29 +71,19 @@ func main() {
 	fmt.Println("\n=== Checks ===")
 	r := result.(string)
 	if contains(r, "Windows NT") {
-		fmt.Println("✅ User-Agent: Windows")
+		fmt.Println("User-Agent: Windows")
 	} else {
-		fmt.Println("❌ User-Agent: NOT Windows")
+		fmt.Println("User-Agent: NOT Windows")
 	}
 	if contains(r, "Win32") {
-		fmt.Println("✅ Platform: Win32")
+		fmt.Println("Platform: Win32")
 	} else {
-		fmt.Println("❌ Platform: NOT Win32")
-	}
-	if contains(r, `"hardwareConcurrency": 8`) {
-		fmt.Println("✅ HardwareConcurrency: 8")
-	} else {
-		fmt.Println("❌ HardwareConcurrency: NOT 8")
-	}
-	if contains(r, `"deviceMemory": 8`) {
-		fmt.Println("✅ DeviceMemory: 8")
-	} else {
-		fmt.Println("❌ DeviceMemory: NOT 8")
+		fmt.Println("Platform: NOT Win32")
 	}
 	if contains(r, `"webdriver": false`) {
-		fmt.Println("✅ Webdriver: false")
+		fmt.Println("Webdriver: false")
 	} else {
-		fmt.Println("❌ Webdriver: NOT false")
+		fmt.Println("Webdriver: NOT false")
 	}
 	time.Sleep(30 * time.Second)
 }

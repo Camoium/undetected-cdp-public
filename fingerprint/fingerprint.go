@@ -4,44 +4,51 @@ import (
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
 	"math/big"
 	"runtime"
 )
 
+// Config holds the minimal fingerprint configuration.
+// Most values are auto-generated based on OS and Seed for realistic, consistent fingerprints.
 type Config struct {
-	OS                  string
-	OSVersion           string // e.g. "10", "11" for Windows; "14", "15" for macOS; "6.5.0" for Linux
-	Locale              string
-	Timezone            string
-	Screen              Screen
-	DeviceMemory        int
-	HardwareConcurrency int
-	UserAgent           string
-	WebGLVendor         string
-	WebGLRenderer       string
-	CanvasNoise         bool
-	CanvasNoiseSeed     int
-	FontNoiseSeed       int
-	Permissions         map[string]string // e.g. {"notifications": "granted", "geolocation": "prompt"}
-	Geolocation         *Geolocation      // Geolocation coordinates for spoofing
-	Voices              []Voice           // Speech synthesis voices to spoof
+	// OS target: "windows", "macos", or "linux" (auto-detected if empty)
+	OS string
 
-	// New fingerprint protection features
-	RectsNoise     bool   // Enable getClientRects/getBoundingClientRect noise
-	RectsNoiseSeed int    // Seed for rects noise (0 = use CanvasNoiseSeed or random)
-	WebRTCLocalIP  string // Spoofed local IP for WebRTC ICE candidates (e.g. "192.168.1.100")
-	WebRTCPublicIP string // Spoofed public IP for WebRTC STUN candidates (e.g. "1.2.3.4")
-	DisableWebRTC  bool   // Completely disable WebRTC to prevent IP leaks
-	TextMetrics    bool   // Enable text metrics noise (uses canvas seed)
-	PerformanceAPI bool   // Enable performance API timing offset (uses canvas seed)
+	// Seed for deterministic fingerprint generation. All noise values and random
+	// selections are derived from this single seed. Use 0 for random.
+	// The same seed produces the same fingerprint every time.
+	Seed int64
+
+	// Locale for browser language (e.g., "en-US", "de-DE"). Default: "en-US"
+	Locale string
+
+	// Timezone for browser (e.g., "America/New_York"). Default: "America/New_York"
+	Timezone string
+
+	// Geolocation coordinates for spoofing (optional)
+	Geolocation *Geolocation
+
+	// WebRTC IP spoofing
+	WebRTCLocalIP  string // Spoofed local IP (e.g., "192.168.1.100")
+	WebRTCPublicIP string // Spoofed public IP - set to proxy/VPN exit IP
+	DisableWebRTC  bool   // Completely disable WebRTC
+
+	// Permissions override (e.g., {"notifications": "granted"})
+	Permissions map[string]string
+
+	// Custom voices (optional - OS-appropriate defaults used if empty)
+	Voices []Voice
 }
+
+// Geolocation holds GPS coordinates for spoofing
 type Geolocation struct {
 	Latitude  float64
 	Longitude float64
 	Accuracy  float64 // Accuracy in meters (default: 10)
 }
 
-// Voice represents a speech synthesis voice for spoofing
+// Voice represents a speech synthesis voice
 type Voice struct {
 	Lang           string `json:"lang"`
 	Name           string `json:"name"`
@@ -50,14 +57,67 @@ type Voice struct {
 	IsLocalService bool   `json:"isLocalService"`
 }
 
+// Screen holds display dimensions
 type Screen struct {
 	Width  int
 	Height int
 }
 
+// seededRand provides deterministic random number generation from a seed
+type seededRand struct {
+	seed  int64
+	state uint64
+}
+
+func newSeededRand(seed int64) *seededRand {
+	if seed == 0 {
+		// Generate random seed
+		n, _ := rand.Int(rand.Reader, big.NewInt(1<<62))
+		seed = n.Int64()
+	}
+	return &seededRand{seed: seed, state: uint64(seed)}
+}
+
+// next returns next pseudo-random number using xorshift64
+func (r *seededRand) next() uint64 {
+	r.state ^= r.state << 13
+	r.state ^= r.state >> 7
+	r.state ^= r.state << 17
+	return r.state
+}
+
+func (r *seededRand) intn(n int) int {
+	if n <= 0 {
+		return 0
+	}
+	return int(r.next() % uint64(n))
+}
+
+func (r *seededRand) int64n(n int64) int64 {
+	if n <= 0 {
+		return 0
+	}
+	return int64(r.next() % uint64(n))
+}
+
+func (r *seededRand) float64() float64 {
+	return float64(r.next()) / float64(1<<63)
+}
+
+// deriveSeed creates a sub-seed for a specific purpose
+func (r *seededRand) deriveSeed(purpose string) int {
+	h := fnv.New64a()
+	h.Write([]byte(purpose))
+	h.Write([]byte(fmt.Sprintf("%d", r.seed)))
+	return int(h.Sum64() & 0x7FFFFFFF) // Positive int32
+}
+
+// Generate creates a complete fingerprint from minimal configuration.
+// Uses the Seed to deterministically generate all values.
 func Generate(cfg Config) (map[string]interface{}, error) {
 	fp := make(map[string]interface{})
 
+	// Set defaults
 	if cfg.OS == "" {
 		cfg.OS = detectOS()
 	}
@@ -67,39 +127,146 @@ func Generate(cfg Config) (map[string]interface{}, error) {
 	if cfg.Timezone == "" {
 		cfg.Timezone = "America/New_York"
 	}
-	if cfg.Screen.Width == 0 {
-		cfg.Screen = Screen{Width: 1920, Height: 1080}
-	}
-	if cfg.DeviceMemory == 0 {
-		cfg.DeviceMemory = 8
-	}
-	if cfg.HardwareConcurrency == 0 {
-		cfg.HardwareConcurrency = 8
-	}
 
-	generateNavigator(fp, cfg)
-	generateScreen(fp, cfg)
-	generateHeaders(fp, cfg)
+	// Create seeded random generator
+	rng := newSeededRand(cfg.Seed)
+
+	// Store the master seed for reference
+	fp["fingerprint:seed"] = rng.seed
+
+	// Generate profile based on OS and seed
+	profile := generateProfile(cfg.OS, rng)
+
+	// Generate all fingerprint components
+	generateNavigator(fp, cfg, profile)
+	generateScreen(fp, cfg, profile)
+	generateHeaders(fp, cfg, profile)
 	generateTimezoneLocale(fp, cfg)
-	generateCanvas(fp, cfg)
+	generateCanvas(fp, rng)
 	generateAudio(fp, cfg)
-	generateConnection(fp)
-	generateBattery(fp)
-	generateMediaDevices(fp, cfg)
-	generateFonts(fp, cfg)
+	generateConnection(fp, rng)
+	generateBattery(fp, rng)
+	generateMediaDevices(fp, cfg, rng)
+	generateFonts(fp, cfg, rng)
 	generateGeolocation(fp)
 	generatePermissions(fp, cfg)
 	generateVoices(fp, cfg)
-	generateRectsNoise(fp, cfg)
+	generateRectsNoise(fp, rng)
 	generateWebRTC(fp, cfg)
-	generateTextMetrics(fp, cfg)
-	generatePerformanceAPI(fp, cfg)
 
 	if err := generateWebGL(fp, cfg); err != nil {
 		return nil, err
 	}
 
 	return fp, nil
+}
+
+// deviceProfile holds auto-generated hardware specs
+type deviceProfile struct {
+	screen              Screen
+	deviceMemory        int
+	hardwareConcurrency int
+	userAgent           string
+	osVersion           string
+}
+
+// generateProfile creates a realistic device profile based on OS and seed
+func generateProfile(os string, rng *seededRand) deviceProfile {
+	// Common screen resolutions weighted by popularity
+	type screenRes struct {
+		w, h   int
+		weight int
+	}
+
+	var screens []screenRes
+	var memoryOptions []int
+	var cpuOptions []int
+	var defaultOSVersion string
+
+	switch os {
+	case "windows":
+		screens = []screenRes{
+			{1920, 1080, 45}, // Most common
+			{2560, 1440, 20},
+			{1366, 768, 15},
+			{1536, 864, 8},
+			{1280, 720, 5},
+			{3840, 2160, 4}, // 4K
+			{1680, 1050, 3},
+		}
+		memoryOptions = []int{8, 4, 8} // 8/16 GB most common
+		cpuOptions = []int{8, 16, 32, 64, 128}
+		defaultOSVersion = "11"
+
+	case "macos":
+		screens = []screenRes{
+			{1920, 1080, 25},
+			{2560, 1440, 30}, // Retina scaled
+			{1440, 900, 20},  // MacBook Air
+			{2880, 1800, 15}, // MacBook Pro
+			{1680, 1050, 10},
+		}
+		memoryOptions = []int{8, 16, 16, 8}  // Mac users typically have more RAM
+		cpuOptions = []int{8, 10, 12, 8, 10} // Apple Silicon typical
+		defaultOSVersion = "14"
+
+	default: // linux
+		screens = []screenRes{
+			{1920, 1080, 50},
+			{2560, 1440, 20},
+			{1366, 768, 15},
+			{3840, 2160, 10},
+			{1280, 1024, 5},
+		}
+		memoryOptions = []int{8, 4, 8} // 8/16 GB most common
+		cpuOptions = []int{8, 16, 32, 64, 128}
+		defaultOSVersion = "6.5"
+	}
+
+	// Select screen based on weighted random
+	totalWeight := 0
+	for _, s := range screens {
+		totalWeight += s.weight
+	}
+	pick := rng.intn(totalWeight)
+	cumulative := 0
+	var selectedScreen Screen
+	for _, s := range screens {
+		cumulative += s.weight
+		if pick < cumulative {
+			selectedScreen = Screen{Width: s.w, Height: s.h}
+			break
+		}
+	}
+	if selectedScreen.Width == 0 {
+		selectedScreen = Screen{Width: 1920, Height: 1080}
+	}
+
+	// Select memory and CPU (correlated - more memory often means more cores)
+	memIdx := rng.intn(len(memoryOptions))
+	memory := memoryOptions[memIdx]
+	cpuIdx := memIdx % len(cpuOptions)
+	cpu := cpuOptions[cpuIdx]
+
+	// Build user agent using version constants
+	osInfo := GetOSVersionInfo(os, defaultOSVersion)
+	var ua string
+	switch os {
+	case "windows":
+		ua = fmt.Sprintf("Mozilla/5.0 (%s; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) %s Safari/537.36", osInfo.UAFragment, UserAgentChrome)
+	case "macos":
+		ua = fmt.Sprintf("Mozilla/5.0 (Macintosh; Intel %s) AppleWebKit/537.36 (KHTML, like Gecko) %s Safari/537.36", osInfo.UAFragment, UserAgentChrome)
+	default:
+		ua = fmt.Sprintf("Mozilla/5.0 (%s) AppleWebKit/537.36 (KHTML, like Gecko) %s Safari/537.36", osInfo.UAFragment, UserAgentChrome)
+	}
+
+	return deviceProfile{
+		screen:              selectedScreen,
+		deviceMemory:        memory,
+		hardwareConcurrency: cpu,
+		userAgent:           ua,
+		osVersion:           defaultOSVersion,
+	}
 }
 
 func detectOS() string {
@@ -113,6 +280,7 @@ func detectOS() string {
 	}
 }
 
+// randInt generates a cryptographically random int in [min, max)
 func randInt(min, max int) int {
 	if max <= min {
 		return min

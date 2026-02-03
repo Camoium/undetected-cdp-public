@@ -10,12 +10,10 @@ import (
 
 func main() {
 	cfg := fingerprint.Config{
-		OS:                  "windows",
-		Locale:              "en-US",
-		Timezone:            "America/New_York",
-		Screen:              fingerprint.Screen{Width: 1920, Height: 1080},
-		DeviceMemory:        8,
-		HardwareConcurrency: 8,
+		OS:       "windows",
+		Seed:     12345,
+		Locale:   "en-US",
+		Timezone: "America/New_York",
 	}
 
 	fp, err := fingerprint.Generate(cfg)
@@ -44,9 +42,9 @@ func main() {
 
 	// Check user agent in JSON
 	if strings.Contains(fpJSON, "Windows NT") {
-		fmt.Println("\n✅ Windows user-agent found in fingerprint")
+		fmt.Println("\nWindows user-agent found in fingerprint")
 	} else {
-		fmt.Println("\n❌ Windows user-agent NOT found!")
+		fmt.Println("\nWindows user-agent NOT found!")
 	}
 }
 

@@ -41,33 +41,36 @@ type Proxy struct {
 	Password string
 }
 
+// FingerprintConfig provides a simplified interface for fingerprint generation.
+// Most values are automatically generated based on OS and Seed for realistic profiles.
 type FingerprintConfig struct {
-	OS                  string // windows, macos, linux
-	OSVersion           string // e.g. "10", "11" for Windows; "14", "15" for macOS; "6.5" for Linux
-	Locale              string
-	Timezone            string
-	ScreenWidth         int
-	ScreenHeight        int
-	DeviceMemory        int
-	HardwareConcurrency int
-	UserAgent           string
-	WebGLVendor         string
-	WebGLRenderer       string
-	CanvasNoise         bool              // Enable canvas fingerprint noise
-	CanvasNoiseSeed     int               // Seed for canvas noise (0 = random)
-	FontNoiseSeed       int               // Seed for font noise (0 = random)
-	Permissions         map[string]string // Permission states, e.g. {"notifications": "granted"}
-	Geolocation         *GeoConfig        // Geolocation coordinates for spoofing
-	Voices              []VoiceConfig     // Speech synthesis voices to spoof
+	// OS target: "windows", "macos", or "linux" (auto-detected if empty)
+	OS string
 
-	// New fingerprint protection features
-	RectsNoise     bool   // Enable getClientRects/getBoundingClientRect noise
-	RectsNoiseSeed int    // Seed for rects noise (0 = use CanvasNoiseSeed or random)
-	WebRTCLocalIP  string // Spoofed local IP for WebRTC ICE candidates (e.g. "192.168.1.100")
-	WebRTCPublicIP string // Spoofed public IP for WebRTC STUN candidates (e.g. "1.2.3.4")
-	DisableWebRTC  bool   // Completely disable WebRTC to prevent IP leaks
-	TextMetrics    bool   // Enable text metrics noise (uses canvas seed)
-	PerformanceAPI bool   // Enable performance API timing offset (uses canvas seed)
+	// Seed for deterministic fingerprint generation. All noise values, screen
+	// resolutions, hardware specs are derived from this single seed.
+	// Use 0 for random. Same seed = same fingerprint every time.
+	Seed int64
+
+	// Locale for browser language (e.g., "en-US"). Default: "en-US"
+	Locale string
+
+	// Timezone for browser (e.g., "America/New_York"). Default: "America/New_York"
+	Timezone string
+
+	// Geolocation coordinates for spoofing (optional)
+	Geolocation *GeoConfig
+
+	// WebRTC IP spoofing
+	WebRTCLocalIP  string // Spoofed local IP (e.g., "192.168.1.100")
+	WebRTCPublicIP string // Spoofed public IP - set to proxy/VPN exit IP
+	DisableWebRTC  bool   // Completely disable WebRTC
+
+	// Permissions override (e.g., {"notifications": "granted"})
+	Permissions map[string]string
+
+	// Custom voices (optional - OS-appropriate defaults used if empty)
+	Voices []VoiceConfig
 }
 
 // GeoConfig holds geolocation spoofing coordinates
@@ -153,28 +156,14 @@ func Launch(opts ...Option) (*Browser, error) {
 	var fpEnvVars map[string]string
 	if cfg.Fingerprint != nil {
 		fpConfig := fingerprint.Config{
-			OS:                  cfg.Fingerprint.OS,
-			OSVersion:           cfg.Fingerprint.OSVersion,
-			Locale:              cfg.Fingerprint.Locale,
-			Timezone:            cfg.Fingerprint.Timezone,
-			Screen:              fingerprint.Screen{Width: cfg.Fingerprint.ScreenWidth, Height: cfg.Fingerprint.ScreenHeight},
-			DeviceMemory:        cfg.Fingerprint.DeviceMemory,
-			HardwareConcurrency: cfg.Fingerprint.HardwareConcurrency,
-			UserAgent:           cfg.Fingerprint.UserAgent,
-			WebGLVendor:         cfg.Fingerprint.WebGLVendor,
-			WebGLRenderer:       cfg.Fingerprint.WebGLRenderer,
-			CanvasNoise:         cfg.Fingerprint.CanvasNoise,
-			CanvasNoiseSeed:     cfg.Fingerprint.CanvasNoiseSeed,
-			FontNoiseSeed:       cfg.Fingerprint.FontNoiseSeed,
-			Permissions:         cfg.Fingerprint.Permissions,
-			// New fingerprint protection features
-			RectsNoise:     cfg.Fingerprint.RectsNoise,
-			RectsNoiseSeed: cfg.Fingerprint.RectsNoiseSeed,
+			OS:             cfg.Fingerprint.OS,
+			Seed:           cfg.Fingerprint.Seed,
+			Locale:         cfg.Fingerprint.Locale,
+			Timezone:       cfg.Fingerprint.Timezone,
 			WebRTCLocalIP:  cfg.Fingerprint.WebRTCLocalIP,
 			WebRTCPublicIP: cfg.Fingerprint.WebRTCPublicIP,
 			DisableWebRTC:  cfg.Fingerprint.DisableWebRTC,
-			TextMetrics:    cfg.Fingerprint.TextMetrics,
-			PerformanceAPI: cfg.Fingerprint.PerformanceAPI,
+			Permissions:    cfg.Fingerprint.Permissions,
 		}
 		// Map geolocation if provided
 		if cfg.Fingerprint.Geolocation != nil {

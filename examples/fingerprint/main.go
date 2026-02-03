@@ -10,12 +10,8 @@ import (
 func main() {
 	browser, err := cdp.Launch(
 		cdp.WithFingerprint(cdp.FingerprintConfig{
-			OS:                  "windows",
-			Locale:              "en-US",
-			ScreenWidth:         1920,
-			ScreenHeight:        1080,
-			DeviceMemory:        8,
-			HardwareConcurrency: 8,
+			OS:     "windows",
+			Locale: "en-US",
 		}),
 	)
 	if err != nil {

@@ -2,15 +2,15 @@
   "AudioContext:maxChannelCount": 2,
   "AudioContext:outputLatency": 0.02,
   "battery:charging": true,
-  "battery:chargingTime": 4320,
+  "battery:chargingTime": 8280,
   "battery:dischargingTime": null,
-  "battery:level": 0.8799999999999999,
+  "battery:level": 0.77,
   "canvas:noise:enabled": true,
   "canvas:noise:offset": 0.0001,
-  "canvas:noise:seed": 689,
-  "connection.downlink": 48,
+  "canvas:noise:seed": 208711253,
+  "connection.downlink": 46,
   "connection.effectiveType": "4g",
-  "connection.rtt": 55,
+  "connection.rtt": 30,
   "connection.saveData": false,
   "document.body.clientHeight": 1041,
   "document.body.clientLeft": 0,
@@ -26,6 +26,7 @@
   "document.documentElement.scrollWidth": 1904,
   "document.hidden": false,
   "document.visibilityState": "visible",
+  "fingerprint:seed": 3904579435734181261,
   "fonts": [
     "Arial",
     "Arial Black",
@@ -135,18 +136,18 @@
     "ＭＳ ゴシック",
     "ＭＳ Ｐゴシック"
   ],
-  "fonts:noise:seed": 625845301,
+  "fonts:noise:seed": 332636765,
   "geolocation:accuracy": null,
   "geolocation:latitude": null,
   "geolocation:longitude": null,
   "headers.Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
   "headers.Accept-Encoding": "gzip, deflate, br, zstd",
   "headers.Accept-Language": "en-US,en;q=0.9",
-  "headers.Sec-CH-UA": "\"Chromium\";v=\"143\", \"Not_A Brand\";v=\"24\"",
+  "headers.Sec-CH-UA": "\"Chromium\";v=\"143\", \"Not_A Brand\";v=\"99\"",
   "headers.Sec-CH-UA-Arch": "\"x86\"",
   "headers.Sec-CH-UA-Bitness": "\"64\"",
-  "headers.Sec-CH-UA-Full-Version": "\"143.0.7499.169\"",
-  "headers.Sec-CH-UA-Full-Version-List": "\"Chromium\";v=\"143.0.7499.169\", \"Not_A Brand\";v=\"24.0.0.0\"",
+  "headers.Sec-CH-UA-Full-Version": "\"143.0.7499.169 \"",
+  "headers.Sec-CH-UA-Full-Version-List": "\"Chromium\";v=\"143.0.7499.169 \", \"Not_A Brand\";v=\"99.0.0.0\"",
   "headers.Sec-CH-UA-Mobile": "?0",
   "headers.Sec-CH-UA-Model": "\"\"",
   "headers.Sec-CH-UA-Platform": "\"Windows\"",
@@ -163,15 +164,15 @@
   "mediaDevices": {
     "audioinput": [
       {
-        "deviceId": "85217cd3c1dc91a80652ec5495386c2a5c8ce75ac9da8ee25d0e6d6472cd9a03",
-        "groupId": "5d3ed1ba1e316b34b04d0e9a96c846481092496d16313da09058426e20bbe9d3",
+        "deviceId": "03a3bcf506fded06d65b69911e6b91e17569f0a8e34c239488f53386212d6697",
+        "groupId": "4105937a163b7df6d16dc4a03ab36f388c90e097723f8233d68bbd8e2ef54b67",
         "label": "Microphone (Realtek High Definition Audio)"
       }
     ],
     "audiooutput": [
       {
-        "deviceId": "d45c6457543342a111d233ae45449d4979d331771230b3146addb1778291d545",
-        "groupId": "5d3ed1ba1e316b34b04d0e9a96c846481092496d16313da09058426e20bbe9d3",
+        "deviceId": "21dd25c88f78d921d64c7b1ed3adcf0c26a09f170cca7b768f584416cd42a48a",
+        "groupId": "4105937a163b7df6d16dc4a03ab36f388c90e097723f8233d68bbd8e2ef54b67",
         "label": "Speakers (Realtek High Definition Audio)"
       }
     ],
@@ -185,9 +186,9 @@
   "navigator.appName": "Netscape",
   "navigator.appVersion": "5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
   "navigator.cookieEnabled": true,
-  "navigator.deviceMemory": 8,
+  "navigator.deviceMemory": 4,
   "navigator.doNotTrack": null,
-  "navigator.hardwareConcurrency": 8,
+  "navigator.hardwareConcurrency": 16,
   "navigator.language": "en-US",
   "navigator.languages": [
     "en-US",
@@ -246,30 +247,30 @@
     },
     {
       "brand": "Not_A Brand",
-      "version": "24"
+      "version": "99"
     }
   ],
   "navigator.userAgentData.fullVersionList": [
     {
       "brand": "Chromium",
-      "version": "143.0.7499.169"
+      "version": "143.0.7499.169 "
     },
     {
       "brand": "Not_A Brand",
-      "version": "24.0.0.0"
+      "version": "99.0.0.0"
     }
   ],
   "navigator.userAgentData.mobile": false,
   "navigator.userAgentData.model": "",
   "navigator.userAgentData.platform": "Windows",
   "navigator.userAgentData.platformVersion": "15.0.0",
-  "navigator.userAgentData.uaFullVersion": "143.0.7499.169",
+  "navigator.userAgentData.uaFullVersion": "143.0.7499.169 ",
   "navigator.userAgentData.wow64": false,
   "navigator.vendor": "Google Inc.",
   "navigator.vendorSub": "",
   "navigator.webdriver": false,
   "rects:noise:enabled": true,
-  "rects:noise:seed": 773210364,
+  "rects:noise:seed": 970438466,
   "screen.availHeight": 1080,
   "screen.availLeft": 0,
   "screen.availTop": 0,
@@ -278,7 +279,7 @@
   "screen.height": 1080,
   "screen.pixelDepth": 24,
   "screen.width": 1920,
-  "timezone": "Asia/Tokyo",
+  "timezone": "America/New_York",
   "voices": [
     {
       "isDefault": true,
@@ -293,6 +294,13 @@
       "lang": "en-US",
       "name": "Microsoft Zira - English (United States)",
       "voiceUri": "Microsoft Zira - English (United States)"
+    },
+    {
+      "isDefault": false,
+      "isLocalService": true,
+      "lang": "en-US",
+      "name": "Microsoft Mark - English (United States)",
+      "voiceUri": "Microsoft Mark - English (United States)"
     }
   ],
   "webGl2:contextAttributes": {
@@ -443,11 +451,11 @@
     "35374": 24,
     "35375": 24,
     "35376": 65536,
-    "35377": 212988,
+    "35377": 212992,
     "35379": 200704,
     "35380": 256,
     "35657": 4096,
-    "35658": 16380,
+    "35658": 16384,
     "35659": 120,
     "35660": 16,
     "35661": 32,
@@ -469,7 +477,7 @@
     "36183": 8,
     "36203": 4294967294,
     "36345": null,
-    "36347": 4095,
+    "36347": 4096,
     "36348": 30,
     "36349": 1024,
     "36387": false,
@@ -483,12 +491,12 @@
     "37441": false,
     "37443": 37444,
     "37444": null,
-    "37445": "Google Inc. (NVIDIA)",
-    "37446": "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
+    "37445": "Google Inc. (Intel)",
+    "37446": "ANGLE (Intel, Intel(R) HD Graphics Direct3D11 vs_5_0 ps_5_0), or similar",
     "37447": 1000000000,
     "38449": null,
     "7936": "Mozilla",
-    "7937": "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
+    "7937": "ANGLE (Intel, Intel(R) HD Graphics Direct3D11 vs_5_0 ps_5_0), or similar",
     "7938": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
   },
   "webGl2:shaderPrecisionFormats": {
@@ -744,7 +752,7 @@
     "36183": null,
     "36203": null,
     "36345": null,
-    "36347": 4095,
+    "36347": 4096,
     "36348": 30,
     "36349": 1024,
     "36387": null,
@@ -758,15 +766,15 @@
     "37441": false,
     "37443": 37444,
     "37444": null,
-    "37445": "Google Inc. (NVIDIA)",
-    "37446": "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
+    "37445": "Google Inc. (Intel)",
+    "37446": "ANGLE (Intel, Intel(R) HD Graphics Direct3D11 vs_5_0 ps_5_0), or similar",
     "37447": null,
     "38449": null,
     "7936": "Mozilla",
-    "7937": "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
+    "7937": "ANGLE (Intel, Intel(R) HD Graphics Direct3D11 vs_5_0 ps_5_0), or similar",
     "7938": "WebGL 1.0 (OpenGL ES 2.0 Chromium)"
   },
-  "webGl:renderer": "ANGLE (NVIDIA, NVIDIA GeForce GTX 980 Direct3D11 vs_5_0 ps_5_0), or similar",
+  "webGl:renderer": "ANGLE (Intel, Intel(R) HD Graphics Direct3D11 vs_5_0 ps_5_0), or similar",
   "webGl:shaderPrecisionFormats": {
     "35632,36336": {
       "precision": 23,
@@ -858,9 +866,8 @@
     "WEBGL_lose_context",
     "WEBGL_provoking_vertex"
   ],
-  "webGl:vendor": "Google Inc. (NVIDIA)",
-  "webrtc:localIp": "192.168.1.100",
-  "webrtc:publicIp": "82.22.73.75",
+  "webGl:vendor": "Google Inc. (Intel)",
+  "webrtc:disabled": true,
   "window.devicePixelRatio": 1,
   "window.history.length": 7,
   "window.innerHeight": 1041,

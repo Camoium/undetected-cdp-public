@@ -45,11 +45,11 @@ func main() {
 		async function checkPermissions() {
 			const permissions = [
 				'geolocation',
-				'notifications', 
+				'notifications',
 				'camera',
 				'microphone'
 			];
-			
+
 			let results = [];
 			for (const name of permissions) {
 				try {
@@ -59,7 +59,7 @@ func main() {
 					results.push(name + ': error - ' + e.message);
 				}
 			}
-			
+
 			document.getElementById('result').textContent = results.join('\\n');
 		}
 		checkPermissions();
@@ -80,5 +80,5 @@ func main() {
 
 	text, _ := el.Text()
 	fmt.Printf("=== Permissions API Test ===\n%s\n", text)
-	fmt.Println("\nNote: To test spoofing, add 'permissions:notifications': 'granted' to fingerprint config")
+	fmt.Println("\nNote: Permissions are automatically spoofed based on config")
 }

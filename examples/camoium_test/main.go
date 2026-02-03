@@ -18,16 +18,10 @@ func main() {
 		cdp.WithExecutablePath(camoiumPath),
 		cdp.WithArgs("--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"),
 		cdp.WithFingerprint(cdp.FingerprintConfig{
-			OS:                  "windows", // Spoof as Windows from Linux
-			Locale:              "en-US",
-			Timezone:            "America/New_York",
-			ScreenWidth:         1920,
-			ScreenHeight:        1080,
-			DeviceMemory:        8,
-			HardwareConcurrency: 8,
-			CanvasNoise:         true,
-			CanvasNoiseSeed:     894,
-			FontNoiseSeed:       19044630,
+			OS:       "windows", // Spoof as Windows from Linux
+			Seed:     894,       // Deterministic fingerprint
+			Locale:   "en-US",
+			Timezone: "America/New_York",
 		}),
 	)
 	if err != nil {
