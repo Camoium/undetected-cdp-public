@@ -251,6 +251,240 @@ type nodeInfo struct {
 	ObjectID string
 }
 
+// ---- Cookie and Storage Methods ----
+
+// Cookie represents a browser cookie.
+type Cookie struct {
+	Name     string  `json:"name"`
+	Value    string  `json:"value"`
+	Domain   string  `json:"domain"`
+	Path     string  `json:"path"`
+	Expires  float64 `json:"expires,omitempty"` // Unix timestamp
+	Size     int     `json:"size,omitempty"`
+	HTTPOnly bool    `json:"httpOnly"`
+	Secure   bool    `json:"secure"`
+	Session  bool    `json:"session"`
+	SameSite string  `json:"sameSite,omitempty"` // "Strict", "Lax", "None"
+	Priority string  `json:"priority,omitempty"`
+}
+
+// BrowserState holds exportable browser state (cookies + localStorage).
+// This can be serialized to JSON and stored in any database/storage.
+type BrowserState struct {
+	// Cookies from all domains
+	Cookies []Cookie `json:"cookies"`
+
+	// LocalStorage data keyed by origin (e.g., "https://example.com")
+	LocalStorage map[string]map[string]string `json:"localStorage,omitempty"`
+
+	// Metadata
+	ExportedAt int64  `json:"exportedAt"` // Unix timestamp
+	ProfileID  string `json:"profileId,omitempty"`
+}
+
+// GetCookies returns all cookies from the browser.
+func (p *Page) GetCookies() ([]Cookie, error) {
+	result, err := p.callSession("Network.getAllCookies", nil)
+	if err != nil {
+		return nil, wrapError("get_cookies", err)
+	}
+
+	var resp struct {
+		Cookies []Cookie `json:"cookies"`
+	}
+	if err := json.Unmarshal(result, &resp); err != nil {
+		return nil, wrapError("get_cookies", err)
+	}
+
+	return resp.Cookies, nil
+}
+
+// SetCookies sets cookies in the browser.
+func (p *Page) SetCookies(cookies []Cookie) error {
+	if len(cookies) == 0 {
+		return nil
+	}
+
+	// Convert to the format expected by CDP
+	cdpCookies := make([]map[string]interface{}, len(cookies))
+	for i, c := range cookies {
+		cookie := map[string]interface{}{
+			"name":     c.Name,
+			"value":    c.Value,
+			"domain":   c.Domain,
+			"path":     c.Path,
+			"httpOnly": c.HTTPOnly,
+			"secure":   c.Secure,
+		}
+		if c.Expires > 0 {
+			cookie["expires"] = c.Expires
+		}
+		if c.SameSite != "" {
+			cookie["sameSite"] = c.SameSite
+		}
+		cdpCookies[i] = cookie
+	}
+
+	_, err := p.callSession("Network.setCookies", map[string]interface{}{
+		"cookies": cdpCookies,
+	})
+	if err != nil {
+		return wrapError("set_cookies", err)
+	}
+
+	return nil
+}
+
+// ClearCookies removes all cookies from the browser.
+func (p *Page) ClearCookies() error {
+	_, err := p.callSession("Network.clearBrowserCookies", nil)
+	if err != nil {
+		return wrapError("clear_cookies", err)
+	}
+	return nil
+}
+
+// GetLocalStorage returns localStorage data for the current page's origin.
+func (p *Page) GetLocalStorage() (map[string]string, error) {
+	result, err := p.Evaluate(`
+		(() => {
+			const data = {};
+			for (let i = 0; i < localStorage.length; i++) {
+				const key = localStorage.key(i);
+				data[key] = localStorage.getItem(key);
+			}
+			return data;
+		})()
+	`)
+	if err != nil {
+		return nil, wrapError("get_localStorage", err)
+	}
+
+	if result == nil {
+		return map[string]string{}, nil
+	}
+
+	// Convert from interface{} to map[string]string
+	data := make(map[string]string)
+	if m, ok := result.(map[string]interface{}); ok {
+		for k, v := range m {
+			if s, ok := v.(string); ok {
+				data[k] = s
+			}
+		}
+	}
+
+	return data, nil
+}
+
+// SetLocalStorage sets localStorage data for the current page's origin.
+func (p *Page) SetLocalStorage(data map[string]string) error {
+	if len(data) == 0 {
+		return nil
+	}
+
+	// Convert to JSON for safe injection
+	jsonData, err := json.Marshal(data)
+	if err != nil {
+		return wrapError("set_localStorage", err)
+	}
+
+	_, err = p.Evaluate(`
+		(() => {
+			const data = ` + string(jsonData) + `;
+			for (const [key, value] of Object.entries(data)) {
+				localStorage.setItem(key, value);
+			}
+			return true;
+		})()
+	`)
+	if err != nil {
+		return wrapError("set_localStorage", err)
+	}
+
+	return nil
+}
+
+// ClearLocalStorage removes all localStorage data for the current page's origin.
+func (p *Page) ClearLocalStorage() error {
+	_, err := p.Evaluate(`localStorage.clear()`)
+	if err != nil {
+		return wrapError("clear_localStorage", err)
+	}
+	return nil
+}
+
+// ExportState exports cookies and localStorage for persistence.
+// The returned BrowserState can be serialized to JSON and stored anywhere.
+//
+// Note: localStorage is exported only for the current page's origin.
+// To export localStorage for multiple origins, navigate to each and call GetLocalStorage().
+func (p *Page) ExportState() (*BrowserState, error) {
+	cookies, err := p.GetCookies()
+	if err != nil {
+		return nil, err
+	}
+
+	localStorage, err := p.GetLocalStorage()
+	if err != nil {
+		// Non-fatal: page might not have localStorage access
+		localStorage = nil
+	}
+
+	state := &BrowserState{
+		Cookies:    cookies,
+		ExportedAt: time.Now().Unix(),
+	}
+
+	// Store localStorage by origin if we got any
+	if len(localStorage) > 0 && p.url != "" {
+		state.LocalStorage = map[string]map[string]string{
+			getOrigin(p.url): localStorage,
+		}
+	}
+
+	return state, nil
+}
+
+// ImportState imports previously exported cookies and localStorage.
+// Cookies are set immediately. LocalStorage is set only if the current page
+// matches one of the stored origins.
+func (p *Page) ImportState(state *BrowserState) error {
+	if state == nil {
+		return nil
+	}
+
+	// Import cookies
+	if err := p.SetCookies(state.Cookies); err != nil {
+		return err
+	}
+
+	// Import localStorage for current origin if available
+	if p.url != "" && state.LocalStorage != nil {
+		origin := getOrigin(p.url)
+		if data, ok := state.LocalStorage[origin]; ok {
+			if err := p.SetLocalStorage(data); err != nil {
+				return err
+			}
+		}
+	}
+
+	return nil
+}
+
+// getOrigin extracts the origin (scheme + host) from a URL.
+func getOrigin(url string) string {
+	// Simple extraction: find scheme + host
+	if idx := strings.Index(url, "://"); idx != -1 {
+		rest := url[idx+3:]
+		if pathIdx := strings.Index(rest, "/"); pathIdx != -1 {
+			return url[:idx+3+pathIdx]
+		}
+		return url
+	}
+	return url
+}
+
 func (p *Page) querySelector(selector string) (*nodeInfo, error) {
 	docResult, err := p.callSession("DOM.getDocument", nil)
 	if err != nil {

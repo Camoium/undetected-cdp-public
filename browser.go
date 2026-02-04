@@ -439,6 +439,15 @@ func getIntFromFP(fp map[string]interface{}, key string) (int, bool) {
 	return 0, false
 }
 
+// GenerateProfileID creates a deterministic profile ID from configuration.
+// This ID can be used as a storage key for browser state (cookies, localStorage).
+// Same inputs always produce the same ID.
+func GenerateProfileID(proxyServer, targetOS string, seed int64) string {
+	identity := fmt.Sprintf("%s|%s|%d", proxyServer, targetOS, seed)
+	hash := sha256.Sum256([]byte(identity))
+	return hex.EncodeToString(hash[:8]) // 16 hex chars
+}
+
 // GenerateProfileDir creates a deterministic profile directory path based on
 // proxy server, OS, and seed. This ensures the same configuration always uses
 // the same browser profile, which is more realistic and helps avoid detection.

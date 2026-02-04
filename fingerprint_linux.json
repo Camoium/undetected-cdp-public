@@ -2,30 +2,31 @@
   "AudioContext:maxChannelCount": 2,
   "AudioContext:outputLatency": 0.01,
   "battery:charging": true,
-  "battery:chargingTime": 9360,
+  "battery:chargingTime": 0,
   "battery:dischargingTime": null,
-  "battery:level": 0.74,
+  "battery:level": 1,
   "canvas:noise:enabled": true,
   "canvas:noise:offset": 0.0001,
-  "canvas:noise:seed": -361,
-  "connection.downlink": 28,
+  "canvas:noise:seed": 1738022842,
+  "connection.downlink": 10,
   "connection.effectiveType": "4g",
-  "connection.rtt": 92,
+  "connection.rtt": 75,
   "connection.saveData": false,
-  "document.body.clientHeight": 1043,
+  "document.body.clientHeight": 994,
   "document.body.clientLeft": 0,
   "document.body.clientTop": 0,
-  "document.body.clientWidth": 1905,
-  "document.body.scrollHeight": 1043,
-  "document.body.scrollWidth": 1905,
-  "document.documentElement.clientHeight": 1043,
-  "document.documentElement.clientWidth": 1905,
-  "document.documentElement.offsetHeight": 1043,
-  "document.documentElement.offsetWidth": 1905,
-  "document.documentElement.scrollHeight": 1043,
-  "document.documentElement.scrollWidth": 1905,
+  "document.body.clientWidth": 1828,
+  "document.body.scrollHeight": 994,
+  "document.body.scrollWidth": 1828,
+  "document.documentElement.clientHeight": 994,
+  "document.documentElement.clientWidth": 1828,
+  "document.documentElement.offsetHeight": 994,
+  "document.documentElement.offsetWidth": 1828,
+  "document.documentElement.scrollHeight": 994,
+  "document.documentElement.scrollWidth": 1828,
   "document.hidden": false,
   "document.visibilityState": "visible",
+  "fingerprint:seed": 1998,
   "fonts": [
     "Arimo",
     "Cousine",
@@ -162,18 +163,18 @@
     "Tinos",
     "Twemoji Mozilla"
   ],
-  "fonts:noise:seed": 355426236,
+  "fonts:noise:seed": 1036718802,
   "geolocation:accuracy": null,
   "geolocation:latitude": null,
   "geolocation:longitude": null,
   "headers.Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
   "headers.Accept-Encoding": "gzip, deflate, br, zstd",
   "headers.Accept-Language": "en-US,en;q=0.9",
-  "headers.Sec-CH-UA": "\"Chromium\";v=\"143\", \"Not_A Brand\";v=\"24\"",
+  "headers.Sec-CH-UA": "\"Chromium\";v=\"143\", \"Not_A Brand\";v=\"99\"",
   "headers.Sec-CH-UA-Arch": "\"x86\"",
   "headers.Sec-CH-UA-Bitness": "\"64\"",
-  "headers.Sec-CH-UA-Full-Version": "\"143.0.7499.169\"",
-  "headers.Sec-CH-UA-Full-Version-List": "\"Chromium\";v=\"143.0.7499.169\", \"Not_A Brand\";v=\"24.0.0.0\"",
+  "headers.Sec-CH-UA-Full-Version": "\"143.0.7499.169 \"",
+  "headers.Sec-CH-UA-Full-Version-List": "\"Chromium\";v=\"143.0.7499.169 \", \"Not_A Brand\";v=\"99.0.0.0\"",
   "headers.Sec-CH-UA-Mobile": "?0",
   "headers.Sec-CH-UA-Model": "\"\"",
   "headers.Sec-CH-UA-Platform": "\"Linux\"",
@@ -190,24 +191,30 @@
   "mediaDevices": {
     "audioinput": [
       {
-        "deviceId": "b31809375cbaa593c5a64d49b009970cc666b3c428b5e9d3228401b26904200c",
-        "groupId": "88bad6d77d3e6432a14557331c59d4087b25d27232d6d04585d5c3ecbbeeae78",
+        "deviceId": "6b2704fad64c25b126924b1a91273e0cdbf09487fd5cd5f782515c23b6560f0c",
+        "groupId": "83840613b457bef2b63a06158b5d578b4075770dadc628c6206d118b8e21d9df",
         "label": "Built-in Audio Analog Stereo"
       }
     ],
     "audiooutput": [
       {
-        "deviceId": "044e7cd66003866919654c4079285271392c22241501ab17d93d1449b844e143",
-        "groupId": "88bad6d77d3e6432a14557331c59d4087b25d27232d6d04585d5c3ecbbeeae78",
+        "deviceId": "e8f8acad63b8c59508f9e153910d3d9c4cf4d0b4ffc3e7fec79b6308984f0b7a",
+        "groupId": "83840613b457bef2b63a06158b5d578b4075770dadc628c6206d118b8e21d9df",
         "label": "Built-in Audio Analog Stereo"
       }
     ],
-    "videoinput": []
+    "videoinput": [
+      {
+        "deviceId": "2998dd53dc50a5268860dac90dc374656ae5c3afab0fb680e25ba7ff7529dbf2",
+        "groupId": "a5a102a39d122145c3b6503137049571485b703214ec99d11efd1fcfaefe5ac4",
+        "label": "HD Webcam"
+      }
+    ]
   },
   "mediaDevices:enabled": true,
   "mediaDevices:micros": 1,
   "mediaDevices:speakers": 1,
-  "mediaDevices:webcams": 0,
+  "mediaDevices:webcams": 1,
   "navigator.appCodeName": "Mozilla",
   "navigator.appName": "Netscape",
   "navigator.appVersion": "5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
@@ -273,31 +280,31 @@
     },
     {
       "brand": "Not_A Brand",
-      "version": "24"
+      "version": "99"
     }
   ],
   "navigator.userAgentData.fullVersionList": [
     {
       "brand": "Chromium",
-      "version": "143.0.7499.169"
+      "version": "143.0.7499.169 "
     },
     {
       "brand": "Not_A Brand",
-      "version": "24.0.0.0"
+      "version": "99.0.0.0"
     }
   ],
   "navigator.userAgentData.mobile": false,
   "navigator.userAgentData.model": "",
   "navigator.userAgentData.platform": "Linux",
   "navigator.userAgentData.platformVersion": "6.5.0",
-  "navigator.userAgentData.uaFullVersion": "143.0.7499.169",
+  "navigator.userAgentData.uaFullVersion": "143.0.7499.169 ",
   "navigator.userAgentData.wow64": false,
   "navigator.vendor": "Google Inc.",
   "navigator.vendorSub": "",
   "navigator.webdriver": false,
   "rects:noise:enabled": true,
-  "rects:noise:seed": 291301375,
-  "screen.availHeight": 1080,
+  "rects:noise:seed": 995968035,
+  "screen.availHeight": 1052,
   "screen.availLeft": 0,
   "screen.availTop": 0,
   "screen.availWidth": 1920,
@@ -305,21 +312,21 @@
   "screen.height": 1080,
   "screen.pixelDepth": 24,
   "screen.width": 1920,
-  "timezone": "Asia/Tokyo",
+  "timezone": "Asia/Dhaka",
   "voices": [
     {
       "isDefault": true,
       "isLocalService": true,
       "lang": "en-US",
-      "name": "Microsoft David - English (United States)",
-      "voiceUri": "Microsoft David - English (United States)"
+      "name": "English (America)",
+      "voiceUri": "English (America)"
     },
     {
       "isDefault": false,
       "isLocalService": true,
-      "lang": "en-US",
-      "name": "Microsoft Zira - English (United States)",
-      "voiceUri": "Microsoft Zira - English (United States)"
+      "lang": "en-GB",
+      "name": "English (Great Britain)",
+      "voiceUri": "English (Great Britain)"
     }
   ],
   "webGl2:contextAttributes": {
@@ -417,26 +424,26 @@
     "3331": 0,
     "3332": 0,
     "3333": 4,
-    "3379": 16384,
+    "3379": 8192,
     "3386": [
       16384,
       16384
     ],
     "33901": [
-      0.125,
-      2048
+      1,
+      255
     ],
     "33902": [
       1,
       1
     ],
     "34016": 33984,
-    "34024": 16384,
-    "34045": 16,
+    "34024": 8192,
+    "34045": 15,
     "34047": null,
     "34068": null,
-    "34076": 16384,
-    "3408": 8,
+    "34076": 8192,
+    "3408": 4,
     "3410": 8,
     "3411": 8,
     "3412": 8,
@@ -463,16 +470,16 @@
     "34964": null,
     "34965": null,
     "35071": 2048,
-    "35076": -32,
-    "35077": 31,
+    "35076": -8,
+    "35077": 7,
     "35371": 15,
     "35373": 15,
     "35374": 90,
     "35375": 90,
-    "35376": 4051211264,
-    "35377": 15192058624,
-    "35379": 15192058624,
-    "35380": 4,
+    "35376": 65536,
+    "35377": 262144,
+    "35379": 262144,
+    "35380": 32,
     "35657": 16384,
     "35658": 16384,
     "35659": 128,
@@ -483,9 +490,9 @@
     "35725": null,
     "35738": 5121,
     "35739": 6408,
-    "35968": 128,
+    "35968": 16,
     "35977": false,
-    "35978": 128,
+    "35978": 64,
     "35979": 4,
     "36003": 0,
     "36004": 255,
@@ -493,7 +500,7 @@
     "36006": null,
     "36007": null,
     "36063": 8,
-    "36183": 8,
+    "36183": 16,
     "36203": 4294967295,
     "36345": null,
     "36347": 4096,
@@ -510,12 +517,12 @@
     "37441": false,
     "37443": 37444,
     "37444": null,
-    "37445": "AMD",
-    "37446": "Radeon HD 3200 Graphics, or similar",
+    "37445": "Intel",
+    "37446": "Intel(R) HD Graphics, or similar",
     "37447": 1000000000,
     "38449": null,
     "7936": "Mozilla",
-    "7937": "Radeon HD 3200 Graphics, or similar",
+    "7937": "Intel(R) HD Graphics, or similar",
     "7938": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
   },
   "webGl2:shaderPrecisionFormats": {
@@ -693,26 +700,26 @@
     "3331": null,
     "3332": null,
     "3333": 4,
-    "3379": 16384,
+    "3379": 8192,
     "3386": [
       16384,
       16384
     ],
     "33901": [
-      0.125,
-      2048
+      1,
+      255
     ],
     "33902": [
       1,
-      2048
+      7.375
     ],
     "34016": 33984,
-    "34024": 16384,
+    "34024": 8192,
     "34045": null,
     "34047": null,
     "34068": null,
-    "34076": 16384,
-    "3408": 8,
+    "34076": 8192,
+    "3408": 4,
     "3410": 8,
     "3411": 8,
     "3412": 8,
@@ -786,15 +793,15 @@
     "37441": false,
     "37443": 37444,
     "37444": null,
-    "37445": "AMD",
-    "37446": "Radeon HD 3200 Graphics, or similar",
+    "37445": "Intel",
+    "37446": "Intel(R) HD Graphics, or similar",
     "37447": null,
     "38449": null,
     "7936": "Mozilla",
-    "7937": "Radeon HD 3200 Graphics, or similar",
+    "7937": "Intel(R) HD Graphics, or similar",
     "7938": "WebGL 1.0 (OpenGL ES 2.0 Chromium)"
   },
-  "webGl:renderer": "Radeon HD 3200 Graphics, or similar",
+  "webGl:renderer": "Intel(R) HD Graphics, or similar",
   "webGl:shaderPrecisionFormats": {
     "35632,36336": {
       "precision": 23,
@@ -888,28 +895,27 @@
     "WEBGL_draw_buffers",
     "WEBGL_lose_context"
   ],
-  "webGl:vendor": "AMD",
-  "webrtc:localIp": "192.168.1.100",
-  "webrtc:publicIp": "82.22.73.75",
+  "webGl:vendor": "Intel",
+  "webrtc:disabled": true,
   "window.devicePixelRatio": 1,
-  "window.history.length": 2,
-  "window.innerHeight": 1043,
-  "window.innerWidth": 1905,
-  "window.outerHeight": 1080,
-  "window.outerWidth": 1920,
+  "window.history.length": 8,
+  "window.innerHeight": 994,
+  "window.innerWidth": 1828,
+  "window.outerHeight": 1031,
+  "window.outerWidth": 1843,
   "window.pageXOffset": 0,
   "window.pageYOffset": 0,
-  "window.screenLeft": 0,
-  "window.screenTop": 0,
-  "window.screenX": 0,
-  "window.screenY": 0,
+  "window.screenLeft": 77,
+  "window.screenTop": 21,
+  "window.screenX": 77,
+  "window.screenY": 21,
   "window.scrollX": 0,
   "window.scrollY": 0,
-  "window.visualViewport.height": 1043,
+  "window.visualViewport.height": 994,
   "window.visualViewport.offsetLeft": 0,
   "window.visualViewport.offsetTop": 0,
   "window.visualViewport.pageLeft": 0,
   "window.visualViewport.pageTop": 0,
   "window.visualViewport.scale": 1,
-  "window.visualViewport.width": 1905
+  "window.visualViewport.width": 1828
 }
