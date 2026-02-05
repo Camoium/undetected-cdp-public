@@ -2,8 +2,10 @@ package protocol
 
 import (
 	"encoding/json"
+	"fmt"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/gorilla/websocket"
 )
@@ -162,6 +164,8 @@ func (c *Conn) callInternal(method, sessionID string, params interface{}) (json.
 		return resp.Result, nil
 	case <-c.done:
 		return nil, websocket.ErrCloseSent
+	case <-time.After(60 * time.Second):
+		return nil, fmt.Errorf("CDP call timeout: %s", method)
 	}
 }
 

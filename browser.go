@@ -223,13 +223,13 @@ func Launch(opts ...Option) (*Browser, error) {
 			return nil, wrapError("fingerprint", err)
 		}
 
-		// save fp data to json file
+		// save fp data to json file (non-critical, log warning on failure)
 		fileName := fmt.Sprintf("fingerprint_%s.json", cfg.Fingerprint.OS)
-		err = saveToFile(fp, fileName)
-		if err != nil {
-			log.Fatal(err)
+		if err = saveToFile(fp, fileName); err != nil {
+			log.Printf("Warning: failed to save fingerprint to %s: %v", fileName, err)
+		} else {
+			fmt.Printf("Fingerprint data saved to %s\n", fileName)
 		}
-		fmt.Printf("Fingerprint data saved to %s\n", fileName)
 
 		fpEnvVars = fingerprint.ChunkConfig(fpJSON, 32000)
 
@@ -322,6 +322,10 @@ func (b *Browser) NewPage() (*Page, error) {
 
 	page, err := b.attachToTarget(target.TargetID)
 	if err != nil {
+		// Clean up the created target on attach failure
+		b.conn.Call("Target.closeTarget", map[string]interface{}{
+			"targetId": target.TargetID,
+		})
 		return nil, err
 	}
 
@@ -356,11 +360,19 @@ func (b *Browser) attachToTarget(targetID string) (*Page, error) {
 	}
 
 	if err := page.enable(); err != nil {
+		// Detach target on enable failure
+		b.conn.Call("Target.detachFromTarget", map[string]interface{}{
+			"sessionId": session.SessionID,
+		})
 		return nil, err
 	}
 
 	if b.proxyAuth != nil {
 		if err := page.setupProxyAuth(b.proxyAuth.Username, b.proxyAuth.Password); err != nil {
+			// Detach target on proxy auth setup failure
+			b.conn.Call("Target.detachFromTarget", map[string]interface{}{
+				"sessionId": session.SessionID,
+			})
 			return nil, err
 		}
 	}
