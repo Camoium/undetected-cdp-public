@@ -16,10 +16,10 @@ func main() {
 
 	// Determine OS for fingerprint config
 	targetOS := "windows" // Change to "linux","windows" or "macos" as needed
-	//targetUrl := "https://demo.fingerprint.com/playground"
-	targetUrl := "https://shop.newbalance.jp/pd/AMJ53629-TWF-JP.html"
+	targetUrl := "https://demo.fingerprint.com/playground"
+	//targetUrl := "https://shop.newbalance.jp/pd/AMJ53629-TWF-JP.html"
 	//Please contact your support with the error code: 0.2887d817.1770150500.2fd6157f
-	randSeed := int64(19910)
+	randSeed := int64(199013)
 	// Launch browser with fingerprint
 	browser, err := cdp.Launch(
 		cdp.WithHeadless(false),
@@ -29,6 +29,7 @@ func main() {
 			Locale:        "en-US",
 			DisableWebRTC: true,
 			Timezone:      "Asia/Dhaka",
+			//Timezone:      "Asia/Tokyo",
 		}),
 		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
 		//cdp.WithProxy(cdp.Proxy{
@@ -36,13 +37,6 @@ func main() {
 		//	Username: "lnvmpyru",
 		//	Password: "5un1tb1azapa",
 		//}),
-		cdp.WithProxy(cdp.Proxy{
-			Server: "http://127.0.0.1:8888",
-		}),
-		cdp.WithArgs(
-			"--ignore-certificate-errors", // Trust the MITM CA
-			"--ignore-certificate-errors-spki-list",
-		),
 	)
 	if err != nil {
 		log.Fatal(err)

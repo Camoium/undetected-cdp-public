@@ -7,26 +7,26 @@
   "battery:level": 1,
   "canvas:noise:enabled": true,
   "canvas:noise:offset": 0.0001,
-  "canvas:noise:seed": 124374559,
-  "connection.downlink": 10,
+  "canvas:noise:seed": 327684430,
+  "connection.downlink": 5.6,
   "connection.effectiveType": "4g",
   "connection.rtt": 50,
   "connection.saveData": false,
-  "document.body.clientHeight": 785,
+  "document.body.clientHeight": 1361,
   "document.body.clientLeft": 0,
   "document.body.clientTop": 0,
-  "document.body.clientWidth": 1520,
-  "document.body.scrollHeight": 785,
-  "document.body.scrollWidth": 1520,
-  "document.documentElement.clientHeight": 785,
-  "document.documentElement.clientWidth": 1520,
-  "document.documentElement.offsetHeight": 785,
-  "document.documentElement.offsetWidth": 1520,
-  "document.documentElement.scrollHeight": 785,
-  "document.documentElement.scrollWidth": 1520,
+  "document.body.clientWidth": 2544,
+  "document.body.scrollHeight": 1361,
+  "document.body.scrollWidth": 2544,
+  "document.documentElement.clientHeight": 1361,
+  "document.documentElement.clientWidth": 2544,
+  "document.documentElement.offsetHeight": 1361,
+  "document.documentElement.offsetWidth": 2544,
+  "document.documentElement.scrollHeight": 1361,
+  "document.documentElement.scrollWidth": 2544,
   "document.hidden": false,
   "document.visibilityState": "visible",
-  "fingerprint:seed": 19910,
+  "fingerprint:seed": 199013,
   "fonts": [
     "Arial",
     "Arial Black",
@@ -136,7 +136,7 @@
     "ＭＳ ゴシック",
     "ＭＳ Ｐゴシック"
   ],
-  "fonts:noise:seed": 2822775,
+  "fonts:noise:seed": 1139721750,
   "geolocation:accuracy": null,
   "geolocation:latitude": null,
   "geolocation:longitude": null,
@@ -164,23 +164,23 @@
   "mediaDevices": {
     "audioinput": [
       {
-        "deviceId": "b3da162113f359e1296b1b1ddcf2af11f3a2968a8f803148b47df5e7e35c0b29",
-        "groupId": "78e9de59b381130e561f47978de779fc470e357d4f9f2ec0c9ce6fdc6ef56db7",
+        "deviceId": "7ba077fd04d39b253a1a31857fb614a0dd03b0933602f46ce0afaa0b157946b2",
+        "groupId": "5cb421a53421cf9ff292bed835dc5d0fc9ee6152ec0a0955d3f713a61f5a3fe2",
         "label": "Microphone (Realtek High Definition Audio)"
       }
     ],
     "audiooutput": [
       {
-        "deviceId": "e656d5b379255fa7957dba86cf957cd094a25cd5458e66a5be4fe4edbfcf90a7",
-        "groupId": "78e9de59b381130e561f47978de779fc470e357d4f9f2ec0c9ce6fdc6ef56db7",
+        "deviceId": "b596932db174ce359d0dc3df2f70c08597ebb4a9b2f8b6d85cb29e7d34deac5b",
+        "groupId": "5cb421a53421cf9ff292bed835dc5d0fc9ee6152ec0a0955d3f713a61f5a3fe2",
         "label": "Speakers (Realtek High Definition Audio)"
       }
     ],
     "videoinput": [
       {
-        "deviceId": "81aa8219fa197efa448662b239ee01701cb0cf8875bc03947865840b7ea9a5b7",
-        "groupId": "e032c72a4387b940e8a0411ce81629766da2bd21a77c7083642aed4c0907cd32",
-        "label": "Logitech HD Webcam C270"
+        "deviceId": "5aaaf29dd3e0c3acbe4c20c57d59c8c11daa7552ea9f78a1d477cde1a6686bc0",
+        "groupId": "dff17b882aac040a2e20812b05018e272ebf55c8c9187f31588fcbae05e8e570",
+        "label": "HP TrueVision HD Camera"
       }
     ]
   },
@@ -192,9 +192,9 @@
   "navigator.appName": "Netscape",
   "navigator.appVersion": "5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36",
   "navigator.cookieEnabled": true,
-  "navigator.deviceMemory": 4,
+  "navigator.deviceMemory": 8,
   "navigator.doNotTrack": null,
-  "navigator.hardwareConcurrency": 4,
+  "navigator.hardwareConcurrency": 6,
   "navigator.language": "en-US",
   "navigator.languages": [
     "en-US",
@@ -276,15 +276,15 @@
   "navigator.vendorSub": "",
   "navigator.webdriver": false,
   "rects:noise:enabled": true,
-  "rects:noise:seed": 1603227432,
-  "screen.availHeight": 824,
+  "rects:noise:seed": 1683167703,
+  "screen.availHeight": 1400,
   "screen.availLeft": 0,
   "screen.availTop": 0,
-  "screen.availWidth": 1536,
+  "screen.availWidth": 2560,
   "screen.colorDepth": 24,
-  "screen.height": 864,
+  "screen.height": 1440,
   "screen.pixelDepth": 24,
-  "screen.width": 1536,
+  "screen.width": 2560,
   "timezone": "Asia/Dhaka",
   "voices": [
     {
@@ -875,11 +875,11 @@
   "webGl:vendor": "Google Inc. (NVIDIA)",
   "webrtc:disabled": true,
   "window.devicePixelRatio": 1,
-  "window.history.length": 10,
-  "window.innerHeight": 785,
-  "window.innerWidth": 1520,
-  "window.outerHeight": 824,
-  "window.outerWidth": 1536,
+  "window.history.length": 19,
+  "window.innerHeight": 1361,
+  "window.innerWidth": 2544,
+  "window.outerHeight": 1400,
+  "window.outerWidth": 2560,
   "window.pageXOffset": 0,
   "window.pageYOffset": 0,
   "window.screenLeft": 0,
@@ -888,11 +888,11 @@
   "window.screenY": 0,
   "window.scrollX": 0,
   "window.scrollY": 0,
-  "window.visualViewport.height": 785,
+  "window.visualViewport.height": 1361,
   "window.visualViewport.offsetLeft": 0,
   "window.visualViewport.offsetTop": 0,
   "window.visualViewport.pageLeft": 0,
   "window.visualViewport.pageTop": 0,
   "window.visualViewport.scale": 1,
-  "window.visualViewport.width": 1520
+  "window.visualViewport.width": 2544
 }
