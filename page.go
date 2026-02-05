@@ -6,15 +6,17 @@ import (
 	"encoding/json"
 	"os"
 	"strings"
+	"sync"
 	"time"
 )
 
 type Page struct {
-	browser   *Browser
-	targetID  string
-	sessionID string
-	timeout   time.Duration
-	url       string
+	browser      *Browser
+	targetID     string
+	sessionID    string
+	timeout      time.Duration
+	url          string
+	cleanupFuncs []func() // functions to call on Close
 }
 
 func (p *Page) callSession(method string, params map[string]interface{}) (json.RawMessage, error) {
@@ -66,7 +68,7 @@ func (p *Page) setupProxyAuth(username, password string) error {
 		return wrapError("fetch_enable", err)
 	}
 
-	p.browser.conn.On("Fetch.authRequired", func(params json.RawMessage) {
+	unsubscribe1 := p.browser.conn.On("Fetch.authRequired", func(params json.RawMessage) {
 		var event struct {
 			RequestID string `json:"requestId"`
 		}
@@ -84,20 +86,19 @@ func (p *Page) setupProxyAuth(username, password string) error {
 		})
 	})
 
-	p.browser.conn.On("Fetch.requestPaused", func(params json.RawMessage) {
+	unsubscribe2 := p.browser.conn.On("Fetch.requestPaused", func(params json.RawMessage) {
 		var event struct {
 			RequestID string `json:"requestId"`
 		}
 		if err := json.Unmarshal(params, &event); err != nil {
 			return
 		}
-		_, err2 := p.callSession("Fetch.continueRequest", map[string]interface{}{
+		p.callSession("Fetch.continueRequest", map[string]interface{}{
 			"requestId": event.RequestID,
 		})
-		if err2 != nil {
-			return
-		}
 	})
+
+	p.cleanupFuncs = append(p.cleanupFuncs, unsubscribe1, unsubscribe2)
 
 	return nil
 }
@@ -170,12 +171,50 @@ func (p *Page) Element(selector string) (*Element, error) {
 	}, nil
 }
 
+// Elements returns all elements matching the CSS selector.
+func (p *Page) Elements(selector string) ([]*Element, error) {
+	nodes, err := p.querySelectorAll(selector)
+	if err != nil {
+		return nil, err
+	}
+
+	elements := make([]*Element, len(nodes))
+	for i, node := range nodes {
+		elements[i] = &Element{
+			page:     p,
+			selector: selector,
+			nodeID:   node.NodeID,
+			objectID: node.ObjectID,
+		}
+	}
+
+	return elements, nil
+}
+
 func (p *Page) Click(selector string) error {
 	el, err := p.Element(selector)
 	if err != nil {
 		return err
 	}
 	return el.Click()
+}
+
+// Type types text into the element matching the selector.
+func (p *Page) Type(selector, text string) error {
+	el, err := p.Element(selector)
+	if err != nil {
+		return err
+	}
+	return el.Type(text)
+}
+
+// Fill clears and types text into the element matching the selector.
+func (p *Page) Fill(selector, text string) error {
+	el, err := p.Element(selector)
+	if err != nil {
+		return err
+	}
+	return el.Fill(text)
 }
 
 func (p *Page) Screenshot(path string) error {
@@ -201,7 +240,90 @@ func (p *Page) Screenshot(path string) error {
 	return os.WriteFile(path, data, 0644)
 }
 
+// PDFOptions configures PDF export settings.
+type PDFOptions struct {
+	Landscape           bool    // Paper orientation
+	DisplayHeaderFooter bool    // Display header and footer
+	PrintBackground     bool    // Print background graphics
+	Scale               float64 // Scale of the webpage rendering (default: 1)
+	PaperWidth          float64 // Paper width in inches (default: 8.5)
+	PaperHeight         float64 // Paper height in inches (default: 11)
+	MarginTop           float64 // Top margin in inches
+	MarginBottom        float64 // Bottom margin in inches
+	MarginLeft          float64 // Left margin in inches
+	MarginRight         float64 // Right margin in inches
+	PageRanges          string  // Paper ranges to print, e.g., '1-5, 8, 11-13'
+}
+
+// PDF exports the page as a PDF file.
+func (p *Page) PDF(path string) error {
+	return p.PDFWithOptions(path, PDFOptions{})
+}
+
+// PDFWithOptions exports the page as a PDF file with custom options.
+func (p *Page) PDFWithOptions(path string, opts PDFOptions) error {
+	params := map[string]interface{}{
+		"printBackground": opts.PrintBackground,
+	}
+
+	if opts.Landscape {
+		params["landscape"] = true
+	}
+	if opts.DisplayHeaderFooter {
+		params["displayHeaderFooter"] = true
+	}
+	if opts.Scale > 0 {
+		params["scale"] = opts.Scale
+	}
+	if opts.PaperWidth > 0 {
+		params["paperWidth"] = opts.PaperWidth
+	}
+	if opts.PaperHeight > 0 {
+		params["paperHeight"] = opts.PaperHeight
+	}
+	if opts.MarginTop > 0 {
+		params["marginTop"] = opts.MarginTop
+	}
+	if opts.MarginBottom > 0 {
+		params["marginBottom"] = opts.MarginBottom
+	}
+	if opts.MarginLeft > 0 {
+		params["marginLeft"] = opts.MarginLeft
+	}
+	if opts.MarginRight > 0 {
+		params["marginRight"] = opts.MarginRight
+	}
+	if opts.PageRanges != "" {
+		params["pageRanges"] = opts.PageRanges
+	}
+
+	result, err := p.callSession("Page.printToPDF", params)
+	if err != nil {
+		return wrapError("pdf", err)
+	}
+
+	var resp struct {
+		Data string `json:"data"`
+	}
+	if err := json.Unmarshal(result, &resp); err != nil {
+		return wrapError("pdf", err)
+	}
+
+	data, err := base64.StdEncoding.DecodeString(resp.Data)
+	if err != nil {
+		return wrapError("pdf", err)
+	}
+
+	return os.WriteFile(path, data, 0644)
+}
+
 func (p *Page) Close() error {
+	// Cleanup event handlers
+	for _, cleanup := range p.cleanupFuncs {
+		cleanup()
+	}
+	p.cleanupFuncs = nil
+
 	_, err := p.browser.conn.Call("Target.closeTarget", map[string]interface{}{
 		"targetId": p.targetID,
 	})
@@ -212,8 +334,270 @@ func (p *Page) SetTimeout(d time.Duration) {
 	p.timeout = d
 }
 
+// SetViewport sets the browser viewport size.
+func (p *Page) SetViewport(width, height int) error {
+	_, err := p.callSession("Emulation.setDeviceMetricsOverride", map[string]interface{}{
+		"width":             width,
+		"height":            height,
+		"deviceScaleFactor": 1,
+		"mobile":            false,
+	})
+	if err != nil {
+		return wrapError("set_viewport", err)
+	}
+	return nil
+}
+
 func (p *Page) URL() string {
 	return p.url
+}
+
+// GoBack navigates back in the browser history.
+// Returns nil immediately if there's no history to go back to.
+func (p *Page) GoBack() error {
+	// Get navigation history
+	result, err := p.callSession("Page.getNavigationHistory", nil)
+	if err != nil {
+		return wrapError("go_back", err)
+	}
+
+	var history struct {
+		CurrentIndex int `json:"currentIndex"`
+		Entries      []struct {
+			ID int `json:"id"`
+		} `json:"entries"`
+	}
+	if err := json.Unmarshal(result, &history); err != nil {
+		return wrapError("go_back", err)
+	}
+
+	// No history to go back to
+	if history.CurrentIndex == 0 {
+		return nil
+	}
+
+	// Get the previous entry
+	prevEntry := history.Entries[history.CurrentIndex-1]
+
+	ctx, cancel := context.WithTimeout(p.browser.ctx, p.timeout)
+	defer cancel()
+
+	// Listen for multiple possible navigation completion events
+	loadCh := make(chan struct{}, 1)
+	signal := func(_ json.RawMessage) {
+		select {
+		case loadCh <- struct{}{}:
+		default:
+		}
+	}
+
+	unsub1 := p.browser.conn.OnOnce("Page.loadEventFired", signal)
+	unsub2 := p.browser.conn.OnOnce("Page.frameStoppedLoading", signal)
+	unsub3 := p.browser.conn.OnOnce("Page.navigatedWithinDocument", signal)
+	defer func() {
+		unsub1()
+		unsub2()
+		unsub3()
+	}()
+
+	_, err = p.callSession("Page.navigateToHistoryEntry", map[string]interface{}{
+		"entryId": prevEntry.ID,
+	})
+	if err != nil {
+		return wrapError("go_back", err)
+	}
+
+	select {
+	case <-loadCh:
+		return nil
+	case <-ctx.Done():
+		return wrapError("go_back", ErrTimeout)
+	}
+}
+
+// GoForward navigates forward in the browser history.
+// Returns nil immediately if there's no history to go forward to.
+func (p *Page) GoForward() error {
+	// Get navigation history
+	result, err := p.callSession("Page.getNavigationHistory", nil)
+	if err != nil {
+		return wrapError("go_forward", err)
+	}
+
+	var history struct {
+		CurrentIndex int `json:"currentIndex"`
+		Entries      []struct {
+			ID int `json:"id"`
+		} `json:"entries"`
+	}
+	if err := json.Unmarshal(result, &history); err != nil {
+		return wrapError("go_forward", err)
+	}
+
+	// No history to go forward to
+	if history.CurrentIndex >= len(history.Entries)-1 {
+		return nil
+	}
+
+	// Get the next entry
+	nextEntry := history.Entries[history.CurrentIndex+1]
+
+	ctx, cancel := context.WithTimeout(p.browser.ctx, p.timeout)
+	defer cancel()
+
+	// Listen for multiple possible navigation completion events
+	loadCh := make(chan struct{}, 1)
+	signal := func(_ json.RawMessage) {
+		select {
+		case loadCh <- struct{}{}:
+		default:
+		}
+	}
+
+	unsub1 := p.browser.conn.OnOnce("Page.loadEventFired", signal)
+	unsub2 := p.browser.conn.OnOnce("Page.frameStoppedLoading", signal)
+	unsub3 := p.browser.conn.OnOnce("Page.navigatedWithinDocument", signal)
+	defer func() {
+		unsub1()
+		unsub2()
+		unsub3()
+	}()
+
+	_, err = p.callSession("Page.navigateToHistoryEntry", map[string]interface{}{
+		"entryId": nextEntry.ID,
+	})
+	if err != nil {
+		return wrapError("go_forward", err)
+	}
+
+	select {
+	case <-loadCh:
+		return nil
+	case <-ctx.Done():
+		return wrapError("go_forward", ErrTimeout)
+	}
+}
+
+// Reload reloads the current page.
+func (p *Page) Reload() error {
+	ctx, cancel := context.WithTimeout(p.browser.ctx, p.timeout)
+	defer cancel()
+
+	loadCh := make(chan struct{}, 1)
+	unsubscribe := p.browser.conn.OnOnce("Page.loadEventFired", func(_ json.RawMessage) {
+		select {
+		case loadCh <- struct{}{}:
+		default:
+		}
+	})
+	defer unsubscribe()
+
+	_, err := p.callSession("Page.reload", nil)
+	if err != nil {
+		return wrapError("reload", err)
+	}
+
+	select {
+	case <-loadCh:
+		return nil
+	case <-ctx.Done():
+		return wrapError("reload", ErrTimeout)
+	}
+}
+
+// Title returns the current page title.
+func (p *Page) Title() (string, error) {
+	result, err := p.Evaluate("document.title")
+	if err != nil {
+		return "", wrapError("title", err)
+	}
+	if result == nil {
+		return "", nil
+	}
+	if title, ok := result.(string); ok {
+		return title, nil
+	}
+	return "", nil
+}
+
+// HTML returns the full HTML content of the page.
+func (p *Page) HTML() (string, error) {
+	result, err := p.Evaluate("document.documentElement.outerHTML")
+	if err != nil {
+		return "", wrapError("html", err)
+	}
+	if result == nil {
+		return "", nil
+	}
+	if html, ok := result.(string); ok {
+		return html, nil
+	}
+	return "", nil
+}
+
+// WaitForNetworkIdle waits until there are no network connections for at least 500ms.
+func (p *Page) WaitForNetworkIdle() error {
+	return p.WaitForNetworkIdleWithTimeout(500 * time.Millisecond)
+}
+
+// WaitForNetworkIdleWithTimeout waits until there are no network connections for the specified duration.
+func (p *Page) WaitForNetworkIdleWithTimeout(idleTime time.Duration) error {
+	ctx, cancel := context.WithTimeout(p.browser.ctx, p.timeout)
+	defer cancel()
+
+	// Enable Network domain if not already enabled
+	p.callSession("Network.enable", nil)
+
+	var activeRequests int
+	var lastActivity time.Time
+	var mu sync.Mutex
+
+	requestStarted := func(_ json.RawMessage) {
+		mu.Lock()
+		activeRequests++
+		lastActivity = time.Now()
+		mu.Unlock()
+	}
+
+	requestFinished := func(_ json.RawMessage) {
+		mu.Lock()
+		if activeRequests > 0 {
+			activeRequests--
+		}
+		lastActivity = time.Now()
+		mu.Unlock()
+	}
+
+	// Register handlers and get unsubscribe functions
+	unsubscribe1 := p.browser.conn.On("Network.requestWillBeSent", requestStarted)
+	unsubscribe2 := p.browser.conn.On("Network.loadingFinished", requestFinished)
+	unsubscribe3 := p.browser.conn.On("Network.loadingFailed", requestFinished)
+
+	// Clean up handlers when done
+	defer func() {
+		unsubscribe1()
+		unsubscribe2()
+		unsubscribe3()
+	}()
+
+	lastActivity = time.Now()
+	ticker := time.NewTicker(100 * time.Millisecond)
+	defer ticker.Stop()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return wrapError("wait_for_network_idle", ErrTimeout)
+		case <-ticker.C:
+			mu.Lock()
+			idle := activeRequests == 0 && time.Since(lastActivity) >= idleTime
+			mu.Unlock()
+
+			if idle {
+				return nil
+			}
+		}
+	}
 }
 
 func (p *Page) Evaluate(expression string) (interface{}, error) {
@@ -539,4 +923,65 @@ func (p *Page) querySelector(selector string) (*nodeInfo, error) {
 		NodeID:   node.NodeID,
 		ObjectID: obj.Object.ObjectID,
 	}, nil
+}
+
+func (p *Page) querySelectorAll(selector string) ([]*nodeInfo, error) {
+	docResult, err := p.callSession("DOM.getDocument", nil)
+	if err != nil {
+		return nil, wrapError("get_document", err)
+	}
+
+	var doc struct {
+		Root struct {
+			NodeID int64 `json:"nodeId"`
+		} `json:"root"`
+	}
+	if err := json.Unmarshal(docResult, &doc); err != nil {
+		return nil, wrapError("get_document", err)
+	}
+
+	result, err := p.callSession("DOM.querySelectorAll", map[string]interface{}{
+		"nodeId":   doc.Root.NodeID,
+		"selector": selector,
+	})
+	if err != nil {
+		return nil, wrapErrorWithDetails("query_selector_all", err, selector)
+	}
+
+	var resp struct {
+		NodeIDs []int64 `json:"nodeIds"`
+	}
+	if err := json.Unmarshal(result, &resp); err != nil {
+		return nil, wrapError("query_selector_all", err)
+	}
+
+	nodes := make([]*nodeInfo, 0, len(resp.NodeIDs))
+	for _, nodeID := range resp.NodeIDs {
+		if nodeID == 0 {
+			continue
+		}
+
+		objResult, err := p.callSession("DOM.resolveNode", map[string]interface{}{
+			"nodeId": nodeID,
+		})
+		if err != nil {
+			continue
+		}
+
+		var obj struct {
+			Object struct {
+				ObjectID string `json:"objectId"`
+			} `json:"object"`
+		}
+		if err := json.Unmarshal(objResult, &obj); err != nil {
+			continue
+		}
+
+		nodes = append(nodes, &nodeInfo{
+			NodeID:   nodeID,
+			ObjectID: obj.Object.ObjectID,
+		})
+	}
+
+	return nodes, nil
 }

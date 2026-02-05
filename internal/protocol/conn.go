@@ -13,8 +13,9 @@ import (
 type Conn struct {
 	ws         *websocket.Conn
 	msgID      atomic.Int64
+	listenerID atomic.Int64
 	pending    map[int64]chan *Response
-	listeners  map[string][]func(json.RawMessage)
+	listeners  map[string]map[int64]func(json.RawMessage) // method -> listenerID -> handler
 	mu         sync.RWMutex
 	listenerMu sync.RWMutex
 	writeMu    sync.Mutex // protects concurrent websocket writes
@@ -57,7 +58,7 @@ func Dial(url string) (*Conn, error) {
 	c := &Conn{
 		ws:        ws,
 		pending:   make(map[int64]chan *Response),
-		listeners: make(map[string][]func(json.RawMessage)),
+		listeners: make(map[string]map[int64]func(json.RawMessage)),
 		done:      make(chan struct{}),
 	}
 
@@ -87,7 +88,10 @@ func (c *Conn) readLoop() {
 
 		if msg.Method != "" {
 			c.listenerMu.RLock()
-			handlers := c.listeners[msg.Method]
+			handlers := make([]func(json.RawMessage), 0, len(c.listeners[msg.Method]))
+			for _, h := range c.listeners[msg.Method] {
+				handlers = append(handlers, h)
+			}
 			c.listenerMu.RUnlock()
 
 			for _, h := range handlers {
@@ -169,35 +173,43 @@ func (c *Conn) callInternal(method, sessionID string, params interface{}) (json.
 	}
 }
 
-func (c *Conn) On(method string, handler func(json.RawMessage)) {
+// On registers an event handler and returns an unsubscribe function.
+// Call the returned function to remove the handler.
+func (c *Conn) On(method string, handler func(json.RawMessage)) func() {
+	id := c.listenerID.Add(1)
+
 	c.listenerMu.Lock()
-	c.listeners[method] = append(c.listeners[method], handler)
-	c.listenerMu.Unlock()
-}
-
-func (c *Conn) OnOnce(method string, handler func(json.RawMessage)) func() {
-	var called bool
-	var mu sync.Mutex
-
-	wrapper := func(params json.RawMessage) {
-		mu.Lock()
-		if called {
-			mu.Unlock()
-			return
-		}
-		called = true
-		mu.Unlock()
-		handler(params)
+	if c.listeners[method] == nil {
+		c.listeners[method] = make(map[int64]func(json.RawMessage))
 	}
-
-	c.listenerMu.Lock()
-	c.listeners[method] = append(c.listeners[method], wrapper)
+	c.listeners[method][id] = handler
 	c.listenerMu.Unlock()
 
 	return func() {
-		mu.Lock()
-		called = true
-		mu.Unlock()
+		c.listenerMu.Lock()
+		delete(c.listeners[method], id)
+		if len(c.listeners[method]) == 0 {
+			delete(c.listeners, method)
+		}
+		c.listenerMu.Unlock()
+	}
+}
+
+func (c *Conn) OnOnce(method string, handler func(json.RawMessage)) func() {
+	var called atomic.Bool
+
+	wrapper := func(params json.RawMessage) {
+		if called.Swap(true) {
+			return
+		}
+		handler(params)
+	}
+
+	unsubscribe := c.On(method, wrapper)
+
+	return func() {
+		called.Store(true)
+		unsubscribe()
 	}
 }
 

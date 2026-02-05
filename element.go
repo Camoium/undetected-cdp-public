@@ -101,6 +101,104 @@ func (e *Element) ScrollIntoView() error {
 	return nil
 }
 
+// Focus focuses the element.
+func (e *Element) Focus() error {
+	_, err := e.page.callSession("DOM.focus", map[string]interface{}{
+		"nodeId": e.nodeID,
+	})
+	if err != nil {
+		return wrapError("focus", err)
+	}
+	return nil
+}
+
+// Type types text into the element character by character.
+// The element must be focusable (input, textarea, contenteditable).
+func (e *Element) Type(text string) error {
+	if err := e.Focus(); err != nil {
+		return err
+	}
+
+	for _, char := range text {
+		charStr := string(char)
+
+		// keyDown
+		_, err := e.page.callSession("Input.dispatchKeyEvent", map[string]interface{}{
+			"type": "keyDown",
+			"text": charStr,
+		})
+		if err != nil {
+			return wrapError("type", err)
+		}
+
+		// char event (required for text to appear in input)
+		_, err = e.page.callSession("Input.dispatchKeyEvent", map[string]interface{}{
+			"type": "char",
+			"text": charStr,
+		})
+		if err != nil {
+			return wrapError("type", err)
+		}
+
+		// keyUp
+		_, err = e.page.callSession("Input.dispatchKeyEvent", map[string]interface{}{
+			"type": "keyUp",
+			"text": charStr,
+		})
+		if err != nil {
+			return wrapError("type", err)
+		}
+	}
+
+	return nil
+}
+
+// Clear clears the element's value (for input/textarea elements).
+func (e *Element) Clear() error {
+	if err := e.Focus(); err != nil {
+		return err
+	}
+
+	_, err := e.page.callSession("Runtime.callFunctionOn", map[string]interface{}{
+		"objectId":            e.objectID,
+		"functionDeclaration": "function() { this.value = ''; this.dispatchEvent(new Event('input', {bubbles: true})); }",
+	})
+	if err != nil {
+		return wrapError("clear", err)
+	}
+	return nil
+}
+
+// Fill clears the element and types the given text.
+func (e *Element) Fill(text string) error {
+	if err := e.Clear(); err != nil {
+		return err
+	}
+	return e.Type(text)
+}
+
+// Hover moves the mouse over the element.
+func (e *Element) Hover() error {
+	box, err := e.boundingBox()
+	if err != nil {
+		return err
+	}
+
+	x := box.X + box.Width/2
+	y := box.Y + box.Height/2
+
+	_, err = e.page.callSession("Input.dispatchMouseEvent", map[string]interface{}{
+		"type": "mouseMoved",
+		"x":    x,
+		"y":    y,
+	})
+	if err != nil {
+		return wrapError("hover", err)
+	}
+
+	return nil
+}
+
 type box struct {
 	X      float64
 	Y      float64
