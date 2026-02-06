@@ -196,19 +196,22 @@ func (c *Conn) On(method string, handler func(json.RawMessage)) func() {
 }
 
 func (c *Conn) OnOnce(method string, handler func(json.RawMessage)) func() {
-	var called atomic.Bool
+	var unsubscribe func()
+	var once sync.Once
 
 	wrapper := func(params json.RawMessage) {
-		if called.Swap(true) {
-			return
-		}
-		handler(params)
+		once.Do(func() {
+			handler(params)
+			if unsubscribe != nil {
+				unsubscribe()
+			}
+		})
 	}
 
-	unsubscribe := c.On(method, wrapper)
+	unsubscribe = c.On(method, wrapper)
 
 	return func() {
-		called.Store(true)
+		once.Do(func() {})
 		unsubscribe()
 	}
 }

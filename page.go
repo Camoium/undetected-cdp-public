@@ -324,6 +324,16 @@ func (p *Page) Close() error {
 	}
 	p.cleanupFuncs = nil
 
+	// Remove from browser's page list
+	p.browser.mu.Lock()
+	for i, page := range p.browser.pages {
+		if page == p {
+			p.browser.pages = append(p.browser.pages[:i], p.browser.pages[i+1:]...)
+			break
+		}
+	}
+	p.browser.mu.Unlock()
+
 	_, err := p.browser.conn.Call("Target.closeTarget", map[string]interface{}{
 		"targetId": p.targetID,
 	})
