@@ -2,46 +2,57 @@ package main
 
 import (
 	"log"
+	"os"
 
 	cdp "github.com/uzzalhcse/undetected-cdp"
 )
 
 func main() {
-	browser, err := cdp.Launch(
-		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
-	)
-	if err != nil {
+	if err := run(); err != nil {
 		log.Fatal(err)
+	}
+}
+
+func run() error {
+	browser, err := cdp.Launch()
+	if err != nil {
+		return err
 	}
 	defer browser.Close()
 
 	page, err := browser.NewPage()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	if err := page.Navigate("https://example.com"); err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	if err := page.WaitForSelector("h1"); err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	el, err := page.Element("h1")
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	text, err := el.Text()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	log.Println("Page title:", text)
 
 	if err := page.Screenshot("screenshot.png"); err != nil {
-		log.Fatal(err)
+		return err
 	}
 	log.Println("Screenshot saved to screenshot.png")
-	select {}
+
+	// Remove this if you don't want to keep the browser open
+	if os.Getenv("KEEP_OPEN") != "" {
+		select {}
+	}
+
+	return nil
 }

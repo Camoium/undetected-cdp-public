@@ -12,6 +12,12 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
 	// Setup signal handler for graceful shutdown
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
@@ -21,7 +27,7 @@ func main() {
 		cdp.WithTimeout(60*time.Second),
 	)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer browser.Close()
 
@@ -41,6 +47,8 @@ func main() {
 	case <-sigCh:
 		log.Println("Interrupted, cleaning up...")
 	}
+
+	return nil
 }
 
 func runTests(browser *cdp.Browser) error {

@@ -4,22 +4,33 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/signal"
 	"path/filepath"
+	"syscall"
 	"time"
 
 	cdp "github.com/uzzalhcse/undetected-cdp"
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
 	fmt.Println("Fingerprint Verification Example")
 	fmt.Println("=================================")
+
+	// Setup signal handler for graceful shutdown
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
 
 	// Determine OS for fingerprint config
 	targetOS := "windows" // Change to "linux","windows" or "macos" as needed
 	targetUrl := "https://demo.fingerprint.com/playground"
-	//targetUrl := "https://shop.newbalance.jp/pd/AMJ53629-TWF-JP.html"
-	//Please contact your support with the error code: 0.2887d817.1770150500.2fd6157f
 	randSeed := int64(199013)
+
 	// Launch browser with fingerprint
 	browser, err := cdp.Launch(
 		cdp.WithHeadless(false),
@@ -39,19 +50,19 @@ func main() {
 		//}),
 	)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer browser.Close()
 
 	// Create a new page
 	page, err := browser.NewPage()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	// Navigate to a blank page (fingerprints are applied regardless of page)
 	if err := page.Navigate(targetUrl); err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	// Wait a moment for everything to initialize
@@ -70,7 +81,7 @@ func main() {
 	fmt.Printf("\nVerifying against: %s\n", fingerprintFile)
 	result, err := page.VerifyFingerprint(fingerprintFile)
 	if err != nil {
-		log.Fatalf("Verification failed: %v", err)
+		return fmt.Errorf("verification failed: %w", err)
 	}
 
 	// Print the verification report
@@ -87,7 +98,7 @@ func main() {
 	fmt.Println("\nCollecting current browser fingerprint...")
 	fp, err := page.CollectBrowserFingerprint()
 	if err != nil {
-		log.Fatalf("Failed to collect fingerprint: %v", err)
+		return fmt.Errorf("failed to collect fingerprint: %w", err)
 	}
 
 	// Print some key values
@@ -102,6 +113,9 @@ func main() {
 	// Keep browser open for manual inspection
 	fmt.Println("\nBrowser is open. Press Ctrl+C to close.")
 
-	// Keep running
-	select {}
+	// Wait for signal
+	<-sigCh
+	fmt.Println("\nShutting down...")
+
+	return nil
 }

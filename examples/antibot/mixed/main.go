@@ -3,12 +3,25 @@ package main
 import (
 	"fmt"
 	"log"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	cdp "github.com/uzzalhcse/undetected-cdp"
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
+	// Setup signal handler for graceful shutdown
+	sigCh := make(chan os.Signal, 1)
+	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
+
 	browser, err := cdp.Launch(
 		cdp.WithFingerprint(cdp.FingerprintConfig{
 			OS:       "linux",
@@ -26,26 +39,32 @@ func main() {
 		cdp.WithUserDataDir("/tmp/chromiox_mixed_10"),
 	)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer browser.Close()
 
 	page, err := browser.NewPage()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	targetUrl := "file:///home/uzzalh/Workplace/github/uzzalhcse/undetected-cdp/examples/antibot/mixed/fingerprint-test.html"
 
 	log.Println("Navigating to", targetUrl)
 
 	if err := page.Navigate(targetUrl); err != nil {
-		log.Fatal(err)
+		return err
 	}
 	fmt.Println("waiting for 10 seconds before taking screenshot...")
 	time.Sleep(10 * time.Second)
 	if err := page.Screenshot("amixed.png"); err != nil {
-		log.Fatal(err)
+		return err
 	}
 	log.Println("Screenshot saved to amixed.png")
-	select {}
+
+	// Wait for signal instead of blocking forever
+	fmt.Println("Press Ctrl+C to exit...")
+	<-sigCh
+	fmt.Println("Shutting down...")
+
+	return nil
 }

@@ -31,7 +31,8 @@ func main() {
 	}
 
 	// Compare the JSON data
-	fmt.Println("=== FINGERPRINT COMPARISON REPORT ===\n")
+	fmt.Println("=== FINGERPRINT COMPARISON REPORT ===")
+	fmt.Println()
 	mismatches := compareJSON(data1, data2, "")
 
 	if len(mismatches) == 0 {

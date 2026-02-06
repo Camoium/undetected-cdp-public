@@ -11,6 +11,12 @@ import (
 const camoiumPath = "/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
 	// Run test with a specific seed for deterministic noise
 	seed := int64(100945)
 
@@ -23,13 +29,13 @@ func main() {
 		}),
 	)
 	if err != nil {
-		log.Fatal("Failed to launch:", err)
+		return fmt.Errorf("failed to launch: %w", err)
 	}
 	defer browser.Close()
 
 	page, err := browser.NewPage()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	// Navigate to test page
@@ -62,17 +68,19 @@ func main() {
 	</html>`
 
 	if err := page.Navigate(testHTML); err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	time.Sleep(2 * time.Second)
 
 	el, err := page.Element("#result")
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	text, _ := el.Text()
 	fmt.Printf("=== Font Noise Test (seed=%d) ===\n%s\n", seed, text)
 	fmt.Println("\nNote: Font noise is now derived from the main Seed value")
+
+	return nil
 }

@@ -13,6 +13,12 @@ import (
 const stateFile = "browser_state.json"
 
 func main() {
+	if err := run(); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func run() error {
 	// Check if we have a saved state
 	existingState := loadState()
 	if existingState != nil {
@@ -30,13 +36,13 @@ func main() {
 		}),
 	)
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer browser.Close()
 
 	page, err := browser.NewPage()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	// Import existing state if available
@@ -48,9 +54,10 @@ func main() {
 	}
 	page.Navigate("about:blank")
 	time.Sleep(2 * time.Second) // Simulate "typing URL"
+
 	// Navigate to a site that uses cookies
-	if err := page.Navigate("https://shop.newbalance.jp/pd/MO53206.html"); err != nil {
-		log.Fatal(err)
+	if err := page.Navigate("https://example.com"); err != nil {
+		return err
 	}
 	time.Sleep(2 * time.Second)
 
@@ -58,7 +65,7 @@ func main() {
 	fmt.Println("Exporting browser state...")
 	state, err := page.ExportState()
 	if err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	// Add profile ID for reference
@@ -66,7 +73,7 @@ func main() {
 
 	// Save to file
 	if err := saveState(state); err != nil {
-		log.Fatal(err)
+		return err
 	}
 
 	// Print summary
@@ -86,7 +93,8 @@ func main() {
 
 	fmt.Printf("\nState saved to %s\n", stateFile)
 	fmt.Println("Run this program again to see the state being restored!")
-	time.Sleep(60 * time.Second) // Keep browser open for a while
+
+	return nil
 }
 
 func saveState(state *cdp.BrowserState) error {
