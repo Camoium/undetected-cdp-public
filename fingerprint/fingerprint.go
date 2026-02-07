@@ -39,6 +39,10 @@ type Config struct {
 
 	// Custom voices (optional - OS-appropriate defaults used if empty)
 	Voices []Voice
+
+	// ShowCursor enables a visual cursor highlighter overlay for debugging/testing.
+	// The highlighter is rendered in the browser UI layer and is undetectable by web content.
+	ShowCursor bool
 }
 
 // Geolocation holds GPS coordinates for spoofing
@@ -153,6 +157,11 @@ func Generate(cfg Config) (map[string]interface{}, error) {
 	generateVoices(fp, cfg)
 	generateRectsNoise(fp, rng)
 	generateWebRTC(fp, cfg)
+
+	// Add cursor highlighter setting
+	if cfg.ShowCursor {
+		fp["showCursor"] = true
+	}
 
 	if err := generateWebGL(fp, cfg, rng); err != nil {
 		return nil, err

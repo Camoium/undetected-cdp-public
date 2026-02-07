@@ -75,6 +75,10 @@ type FingerprintConfig struct {
 
 	// Custom voices (optional - OS-appropriate defaults used if empty)
 	Voices []VoiceConfig
+
+	// ShowCursor enables a visual cursor highlighter overlay for debugging/testing.
+	// The highlighter is rendered in the browser UI layer and is undetectable by web content.
+	ShowCursor bool
 }
 
 // GeoConfig holds geolocation spoofing coordinates
@@ -190,6 +194,7 @@ func Launch(opts ...Option) (*Browser, error) {
 			WebRTCPublicIP: cfg.Fingerprint.WebRTCPublicIP,
 			DisableWebRTC:  cfg.Fingerprint.DisableWebRTC,
 			Permissions:    cfg.Fingerprint.Permissions,
+			ShowCursor:     cfg.Fingerprint.ShowCursor,
 		}
 		// Map geolocation if provided
 		if cfg.Fingerprint.Geolocation != nil {

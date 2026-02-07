@@ -41,6 +41,7 @@ func run() error {
 			DisableWebRTC: true,
 			Timezone:      "Asia/Dhaka",
 			//Timezone:      "Asia/Tokyo",
+			ShowCursor: true,
 		}),
 		cdp.WithExecutablePath("/home/uzzalh/Workplace/github/others/ungoogled-chromium/build/src/out/Release/chrome"),
 		//cdp.WithProxy(cdp.Proxy{
