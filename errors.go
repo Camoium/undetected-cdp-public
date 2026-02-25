@@ -6,13 +6,14 @@ import (
 )
 
 var (
-	ErrTimeout         = errors.New("operation timed out")
-	ErrElementNotFound = errors.New("element not found")
-	ErrConnectionClose = errors.New("connection closed")
-	ErrNavigation      = errors.New("navigation failed")
-	ErrBrowserClosed   = errors.New("browser closed")
-	ErrInvalidSelector = errors.New("invalid selector")
-	ErrJSException     = errors.New("javascript exception")
+	ErrTimeout          = errors.New("operation timed out")
+	ErrElementNotFound  = errors.New("element not found")
+	ErrConnectionClose  = errors.New("connection closed")
+	ErrNavigation       = errors.New("navigation failed")
+	ErrBrowserClosed    = errors.New("browser closed")
+	ErrInvalidSelector  = errors.New("invalid selector")
+	ErrJSException      = errors.New("javascript exception")
+	ErrCaptchaNotSolved = errors.New("captcha detected but could not be solved")
 )
 
 type Error struct {
